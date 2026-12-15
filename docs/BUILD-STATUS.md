@@ -19,8 +19,15 @@ Terakhir diverifikasi: 2026-12-14 (VPS cloudbaik, JDK 21 lokal)
 ## CI
 
 - `.github/workflows/android.yml`: unit test + `assembleDebug` + upload artifact
-  (JDK 17, `android-actions/setup-android`). Status run GitHub pertama:
-  **belum teramati** pada saat dokumen ini ditulis (repo baru saja dibuat).
+  (JDK 17). **Run GitHub pertama GAGAL** di langkah `android-actions/setup-android@v3`
+  pada image runner `ubuntu-26.04` (`sdkmanager` exit 1, paket `tools` sudah tidak
+  ada di SDK repo). Diperbaiki 2026-12-15: action pihak ketiga diganti instal SDK
+  langsung dari SDK bawaan runner (`sdkmanager --licenses` + `platforms;android-34`
+  + `build-tools;34.0.0` + `platform-tools`).
+- **Run `49609362285` (commit `cad2c9a`) HIJAU**: Install Android SDK packages ✓,
+  Unit tests ✓, Assemble debug APK ✓, Upload APK ✓.
+- Anotasi non-fatal: Node.js 20 deprecated pada actions versi lama; `setup-java@v4`
+  deprecated (sarankan v5). Tidak memblokir build.
 
 ## Runtime
 
