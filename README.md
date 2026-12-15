@@ -4,9 +4,15 @@ Aplikasi Android fondasi untuk anak belajar Al-Qur'an secara bertahap:
 **kenal huruf hijaiyah → baca suku kata dan kata → dengar & tiru ayat pendek →
 hafalan dengan pengulangan → pahami makna dengan contoh mudah → amalkan.**
 
-Ide lengkap asal-usul produk tersimpan di [`docs/IDE-QURAN-ANAK.md`](docs/IDE-QURAN-ANAK.md).
-Keputusan fondasi v0.1 di [`docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md`](docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md).
-Status build di [`docs/BUILD-STATUS.md`](docs/BUILD-STATUS.md).
+**Landasan produk yang mengikat dan roadmap fase ada di
+[`docs/LANDASAN-DAN-ROADMAP.md`](docs/LANDASAN-DAN-ROADMAP.md)** — batasan syariat,
+konten, target konten Juz 30 (An-Nas → Al-Fil), dan fase F1–F5. Bila kode dan
+dokumen berbeda, dokumen itu yang benar.
+
+- Ide asal-usul produk: [`docs/IDE-QURAN-ANAK.md`](docs/IDE-QURAN-ANAK.md)
+- Dokumen operator sumber (verbatim, 2026-12-15): [`docs/source/quran-app-2026-12-15.md`](docs/source/quran-app-2026-12-15.md)
+- Keputusan fondasi v0.1: [`docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md`](docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md)
+- Status build: [`docs/BUILD-STATUS.md`](docs/BUILD-STATUS.md)
 
 - Package: `id.niumination.qurananak` · Kotlin + Jetpack Compose · minSdk 24 · targetSdk 34
 - v0.1.0 (code 1): tanpa iklan, tanpa izin internet, tanpa akun; progres lokal di HP.
@@ -17,7 +23,8 @@ Status build di [`docs/BUILD-STATUS.md`](docs/BUILD-STATUS.md).
 ## Kejujuran v0.1 (baca sebelum rilis)
 
 1. **Suara adalah text-to-speech perangkat**, bukan bacaan qari. Kualitas sebutan
-   Arab bergantung mesin TTS HP. Audio qari manusia terkurasi = fase berikutnya.
+   Arab bergantung mesin TTS HP. Audio qari manusia terkurasi = blocker Fase 1
+   di roadmap, bukan pelengkap.
 2. **Makna ayat** disederhanakan untuk anak dari terjemahan Kemenag RI — wajib
    diperiksa guru/ustaz yang ahli sebelum rilis publik.
 3. **Teks mushaf** memakai tulisan standar dan wajib proofreading huruf demi
