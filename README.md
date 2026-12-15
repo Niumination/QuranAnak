@@ -15,16 +15,20 @@ dokumen berbeda, dokumen itu yang benar.
 - Status build: [`docs/BUILD-STATUS.md`](docs/BUILD-STATUS.md)
 
 - Package: `id.niumination.qurananak` · Kotlin + Jetpack Compose · minSdk 24 · targetSdk 34
-- v0.1.0 (code 1): tanpa iklan, tanpa izin internet, tanpa akun; progres lokal di HP.
-- Konten v0.1: 28 huruf, 10 kata, Surah Al-Fatihah (7 ayat) + Al-Ikhlas (4 ayat),
-  mode dengar-tiru per potongan, hafalan sembunyi-kata, makna + amalan + kuis,
-  dan modul orang tua di balik gerbang matematika.
+- v0.2.0 (code 2): tanpa iklan, tanpa akun, progres lokal (Room + SharedPreferences).
+  Internet hanya untuk mengunduh audio qari bila `AUDIO_BASE_URL` diisi; tanpa itu
+  aplikasi berjalan offline dengan TTS perangkat.
+- Konten v0.2: 28 huruf, 10 kata, **Al-Fatihah + 10 surah Juz 30** (An-Nas → Al-Fil,
+  48 ayat) — total 55 ayat, peta petualangan berurutan, dengar-tiru per potongan
+  dengan repeat 3×/5×, rekam suara anak (lokal), hafalan sembunyi-kata, makna +
+  amalan + kuis, lencana, setoran hafalan, dan batas waktu layar di modul orang tua.
 
-## Kejujuran v0.1 (baca sebelum rilis)
+## Kejujuran v0.2 (baca sebelum rilis)
 
-1. **Suara adalah text-to-speech perangkat**, bukan bacaan qari. Kualitas sebutan
-   Arab bergantung mesin TTS HP. Audio qari manusia terkurasi = blocker Fase 1
-   di roadmap, bukan pelengkap.
+1. **Audio qari belum tersedia di build ini.** Pemutar sudah siap (Media3 ExoPlayer,
+   repeat 3×/5×, unduh on-demand), tetapi berkas rekaman + lisensi belum ada;
+   aplikasi memakai **TTS perangkat** dan menampilkan label itu di layar.
+   Syarat lengkap: [`docs/F1-AUDIO-QARI.md`](docs/F1-AUDIO-QARI.md).
 2. **Makna ayat** disederhanakan untuk anak dari terjemahan Kemenag RI — wajib
    diperiksa guru/ustaz yang ahli sebelum rilis publik.
 3. **Teks mushaf** memakai tulisan standar dan wajib proofreading huruf demi
@@ -37,7 +41,7 @@ dokumen berbeda, dokumen itu yang benar.
 ```sh
 # VPS ini (JDK 21 + SDK di /opt/android-sdk, local.properties sudah menunjuk ke sana)
 ./gradlew testDebugUnitTest assembleDebug
-cp app/build/outputs/apk/debug/app-debug.apk artifacts/QuranAnak-0.1.0-debug.apk
+cp app/build/outputs/apk/debug/app-debug.apk artifacts/QuranAnak-0.2.0-debug.apk
 ```
 
 CI: `.github/workflows/android.yml` menjalankan unit test + `assembleDebug`
@@ -47,10 +51,23 @@ di GitHub Actions (JDK 17) dan mengunggah APK debug sebagai artifact.
 
 ```
 app/src/main/java/id/niumination/qurananak/
-  MainActivity.kt          entry Compose
-  data/Content.kt          huruf, kata, Al-Fatihah & Al-Ikhlas, kuis
-  data/ProgressStore.kt    progres lokal SharedPreferences
-  audio/TtsHelper.kt       text-to-speech Arab/Indonesia perangkat
-  ui/QuranAnakApp.kt       navigasi, beranda, gerbang & panduan orang tua
-  ui/LearningScreens.kt    huruf, kata, dengar-tiru, hafalan, makna
+  MainActivity.kt            entry Compose
+  data/Content.kt            huruf, kata, Al-Fatihah, kuis, hiddenText
+  data/ContentJuz30.kt       10 surah Juz 30 (An-Nas → Al-Fil) + SURAHS
+  data/ProgressStore.kt      progres lokal (SharedPreferences) + Room (setoran, log harian, lencana)
+  data/ProgressModels.kt     katalog lencana
+  data/db/AppDatabase.kt     Room: SetoranEntity, DayLogEntity, BadgeEntity
+  audio/TtsHelper.kt         text-to-speech Arab/Indonesia perangkat (fallback)
+  audio/AudioRepository.kt   kontrak nama file + unduh audio qari on-demand
+  audio/QariPlayer.kt        Media3 ExoPlayer: repeat 3×/5×, loop, callback
+  audio/VoiceRecorder.kt     rekaman suara anak (lokal, AAC)
+  ui/QuranAnakApp.kt         navigasi, beranda, peta petualangan, gerbang & dasbor orang tua
+  ui/LearningScreens.kt      huruf, kata, dengar-tiru, hafalan, makna
+docs/
+  LANDASAN-DAN-ROADMAP.md    landasan mengikat + fase F1–F5
+  CONTENT-JUZ30-STATUS.md    papan kerja status konten per surah
+  F1-AUDIO-QARI.md           lisensi, penamaan, hosting audio qari
+  CONTENT-REVIEW-CHECKLIST.md formulir tanda tangan review guru
+  UX-WIREFRAMES.md           token desain + wireframe semua layar
+  PLAY-STORE-LISTING.md      draf listing, kebijakan Families, privasi
 ```

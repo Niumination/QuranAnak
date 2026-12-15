@@ -221,8 +221,6 @@ val SURAH_ALIKHLAS = Surah(
     ),
 )
 
-val SURAHS: List<Surah> = listOf(SURAH_ALFATIHAH, SURAH_ALIKHLAS)
-
 /** Sembunyikan sebagian kata untuk mode hafalan. Level 1: sembunyikan kata terakhir. */
 fun hiddenText(ayahText: String, level: Int): String {
     val words = ayahText.split(" ").filter { it.isNotBlank() }

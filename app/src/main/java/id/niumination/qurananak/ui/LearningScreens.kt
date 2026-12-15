@@ -1,6 +1,10 @@
 // file: LearningScreens.kt — layar belajar: huruf, kata, dengar&tiru, hafalan, makna.
 package id.niumination.qurananak.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +17,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed as rowItemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,11 +39,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import id.niumination.qurananak.audio.AudioRepository
+import id.niumination.qurananak.audio.QariPlayer
 import id.niumination.qurananak.audio.TtsHelper
+import id.niumination.qurananak.audio.VoiceRecorder
 import id.niumination.qurananak.data.Ayah
 import id.niumination.qurananak.data.LETTERS
 import id.niumination.qurananak.data.ProgressStore
@@ -44,6 +56,7 @@ import id.niumination.qurananak.data.SURAHS
 import id.niumination.qurananak.data.Surah
 import id.niumination.qurananak.data.WORDS
 import id.niumination.qurananak.data.hiddenText
+import java.io.File
 
 @Composable
 fun LettersScreen(store: ProgressStore, onOpen: (Int) -> Unit, onBack: () -> Unit) {
@@ -188,12 +201,12 @@ fun WordsScreen(tts: TtsHelper, onBack: () -> Unit) {
 
 @Composable
 private fun SurahSelector(selected: Int, onPick: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        SURAHS.forEachIndexed { idx, surah ->
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        rowItemsIndexed(SURAHS) { idx, surah ->
             val active = idx == selected
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .width(140.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(if (active) Teal else Color.White)
                     .clickable { onPick(idx) }
@@ -201,8 +214,8 @@ private fun SurahSelector(selected: Int, onPick: (Int) -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(surah.nameLatin, color = if (active) Color.White else Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(surah.nameArabic, color = if (active) Color.White else GraySoft, fontSize = 14.sp)
+                    Text(surah.nameLatin, color = if (active) Color.White else Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(surah.nameArabic, color = if (active) Color.White else GraySoft, fontSize = 13.sp)
                 }
             }
         }
@@ -222,13 +235,44 @@ private fun CelebrationCard(text: String) {
 private fun ayahId(surah: Surah, ayah: Ayah) = "${surah.number}-${ayah.number}"
 
 @Composable
-fun ListenRepeatScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit, onProgress: () -> Unit) {
-    var surahIdx by remember { mutableIntStateOf(0) }
+fun ListenRepeatScreen(
+    initialSurahIndex: Int,
+    store: ProgressStore,
+    tts: TtsHelper,
+    qari: QariPlayer,
+    audioRepo: AudioRepository,
+    recorder: VoiceRecorder,
+    onBack: () -> Unit,
+    onProgress: () -> Unit,
+) {
+    var surahIdx by remember { mutableIntStateOf(initialSurahIndex.coerceIn(0, SURAHS.lastIndex)) }
     var ayahIdx by remember { mutableIntStateOf(0) }
     var repeatMode by remember(surahIdx, ayahIdx) { mutableStateOf(false) }
     val surah = SURAHS[surahIdx]
     val ayah = surah.ayahs[ayahIdx.coerceIn(0, surah.ayahs.lastIndex)]
     val isDone = ayahId(surah, ayah) in store.completedAyahs()
+
+    val context = LocalContext.current
+    var recording by remember(surah.number, ayah.number) { mutableStateOf(false) }
+    var recFile by remember(surah.number, ayah.number) { mutableStateOf<File?>(null) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) recording = recorder.start() else permissionDenied = true
+    }
+
+    val ayahFile: File? = audioRepo.localFile(audioRepo.fileName(surah.number, ayah.number))
+    fun playAyah() {
+        val f = ayahFile
+        if (f != null) qari.playFile(f) else tts.speakArabic(ayah.text)
+    }
+    fun playChunk(chunkIndex: Int, chunk: String) {
+        val f = audioRepo.localFile(audioRepo.fileName(surah.number, ayah.number, chunkIndex))
+        if (f != null) qari.playFile(f) else tts.speakArabic(chunk)
+    }
+    fun startRecording() {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (granted) recording = recorder.start() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp),
@@ -248,15 +292,21 @@ fun ListenRepeatScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit,
                     ArabicText(ayah.text, sizeSp = 38)
                     Spacer(Modifier.height(6.dp))
                     Text(ayah.latin, fontSize = 15.sp, color = GraySoft, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        if (ayahFile != null) "🔊 Sumber suara: rekaman audio qari"
+                        else "🔈 Sumber suara: TTS perangkat — rekaman qari belum tersedia untuk ayat ini",
+                        fontSize = 12.sp, color = GraySoft, lineHeight = 17.sp,
+                    )
                 }
             }
         }
         item {
             Text("👂 Dengar potongan kecil, lalu ulangi:", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
             Spacer(Modifier.height(8.dp))
-            ayah.chunks.forEach { chunk ->
+            ayah.chunks.forEachIndexed { idx, chunk ->
                 Card(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { tts.speakArabic(chunk) },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { playChunk(idx + 1, chunk) },
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F2F1)),
                 ) {
@@ -268,7 +318,27 @@ fun ListenRepeatScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit,
                 }
             }
         }
-        item { BigButton("🔊 Dengar Ayat Lengkap") { tts.speakArabic(ayah.text) } }
+        item {
+            BigButton("🔊 Dengar Ayat Lengkap") { playAyah() }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f)) {
+                    BigButton("Ulangi 3×", bg = Color(0xFF14919B)) {
+                        val f = ayahFile
+                        if (f != null) qari.playRepeating(f, 3) else playAyah()
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    BigButton("Ulangi 5×", bg = Color(0xFF14919B)) {
+                        val f = ayahFile
+                        if (f != null) qari.playRepeating(f, 5) else playAyah()
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    BigButton("⏹ Berhenti", bg = GraySoft) { qari.stop(); tts.stop() }
+                }
+            }
+        }
         item {
             if (!repeatMode) {
                 BigButton("🎤 Sekarang Giliranku", bg = Color(0xFFF59E0B)) { repeatMode = true }
@@ -288,9 +358,52 @@ fun ListenRepeatScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit,
                                 }
                             }
                             Box(Modifier.weight(1f)) {
-                                BigButton("↻ Ulang Lagi", bg = GraySoft) { tts.speakArabic(ayah.text) }
+                                BigButton("↻ Ulang Lagi", bg = GraySoft) { playAyah() }
                             }
                         }
+                    }
+                }
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("🎙️ Rekam Suaramu", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = TealDark)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Rekam bacaanmu, lalu bandingkan dengan contoh. Rekaman hanya tersimpan di HP ini dan tidak pernah dikirim.",
+                        fontSize = 13.sp, color = GraySoft, lineHeight = 19.sp,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    when {
+                        recording -> BigButton("⏹ Selesai Rekam", bg = Color(0xFFB91C1C)) {
+                            recFile = recorder.stop()
+                            recording = false
+                        }
+                        recFile != null -> {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Box(Modifier.weight(1f)) {
+                                    BigButton("▶️ Putar Rekaman") { recFile?.let { qari.playFile(it) } }
+                                }
+                                Box(Modifier.weight(1f)) {
+                                    BigButton("🎧 Bandingkan", bg = Color(0xFF14919B)) {
+                                        val f = ayahFile
+                                        val r = recFile
+                                        if (f != null && r != null) qari.playFile(f) { qari.playFile(r) } else r?.let { qari.playFile(it) }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            BigButton("🎙️ Rekam Ulang", bg = GraySoft) { startRecording() }
+                        }
+                        else -> BigButton("🎙️ Mulai Rekam") { startRecording() }
+                    }
+                    if (permissionDenied) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Izin mikrofon ditolak. Rekaman tidak aktif — minta Ayah/Bunda mengizinkan lewat pengaturan HP.",
+                            fontSize = 12.sp, color = Color(0xFFB91C1C), lineHeight = 17.sp,
+                        )
                     }
                 }
             }
@@ -309,7 +422,13 @@ fun ListenRepeatScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit,
 }
 
 @Composable
-fun MemorizeScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit) {
+fun MemorizeScreen(
+    store: ProgressStore,
+    tts: TtsHelper,
+    qari: QariPlayer,
+    audioRepo: AudioRepository,
+    onBack: () -> Unit,
+) {
     var surahIdx by remember { mutableIntStateOf(0) }
     var level by remember { mutableIntStateOf(2) }
     var revealed by remember(surahIdx, level) { mutableStateOf(false) }
@@ -317,6 +436,11 @@ fun MemorizeScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit) {
     val completed = store.completedAyahs()
     val mastered = SURAHS.flatMap { s -> s.ayahs.map { a -> s to a } }
         .filter { (s, a) -> ayahId(s, a) in completed }
+
+    fun playAyah(surahNum: Int, ayahNum: Int, text: String) {
+        val f = audioRepo.localFile(audioRepo.fileName(surahNum, ayahNum))
+        if (f != null) qari.playFile(f) else tts.speakArabic(text)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp),
@@ -353,7 +477,7 @@ fun MemorizeScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit) {
                             BigButton(if (showThis) "🙈 Sembunyikan" else "👀 Intip Jawaban", bg = GraySoft) { showThis = !showThis }
                         }
                         Box(Modifier.weight(1f)) {
-                            BigButton("🔊 Dengar") { tts.speakArabic(ayah.text) }
+                            BigButton("🔊 Dengar") { playAyah(surah.number, ayah.number, ayah.text) }
                         }
                     }
                 }

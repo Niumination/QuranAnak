@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Fondasi v0.1: tanpa permission internet, tanpa iklan.
-         Privasi anak adalah kontrak produk sejak hari pertama. -->
+    <!-- Rekaman suara anak bersifat lokal dan hanya aktif setelah izin runtime
+         dari orang tua. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Internet hanya dipakai untuk MENGUNDUH audio qari berlisensi bila
+         AUDIO_BASE_URL dikonfigurasi (BuildConfig). Tidak ada data anak yang
+         dikirim ke mana pun: tidak ada akun, analitik, atau iklan. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
