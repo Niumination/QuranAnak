@@ -1,19 +1,14 @@
 #!/usr/bin/env bash
-# release-v0.2.0.sh — build + verifikasi rilis QuranAnak v0.2.0
-# JALANKAN DI ROOT REPO QuranAnak:
-#    bash scripts/release-v0.2.0.sh
+# release-v0.2.0.sh — build + verifikasi rilis QuranAnak (dipakai untuk v0.2.0 ATAU versi lain)
+# JALANKAN DI ROOT REPO QuranAnak (bukan di folder paket ini):
+#    bash /path/ke/paket/04-rilis-play/release-v0.2.0.sh
+#    VERSION_NAME=0.2.1 VERSION_CODE=3 bash /path/ke/paket/04-rilis-play/release-v0.2.0.sh
 # Prasyarat: JDK 17+, key.properties di root repo, SDK Platform 36 terpasang.
-#
-# Catatan adaptasi (VPS handoff, v0.2.0):
-#   Skrip asli berada di paket 04-rilis-play/ dan disalin ke scripts/ repo.
-#   Semua path di dalamnya sudah relatif ke root repo (./gradlew, app/build.gradle.kts,
-#   artifacts/) sehingga TIDAK ada path yang diubah — hanya komentar header ini.
-#   Dokumentasi rujukan (01-signing-release.md, 02-cek-sebelum-upload.md, dst.)
-#   ada di docs/handoff/04-rilis-play/.
 set -euo pipefail
 
-VERSION_NAME="0.2.0"
-VERSION_CODE="2"
+# Versi bisa di-override via env (mis. rilis 0.2.1). Pastikan versionCode selalu NAIK tiap upload Play.
+VERSION_NAME="${VERSION_NAME:-0.2.0}"
+VERSION_CODE="${VERSION_CODE:-2}"
 OUT_DIR="${OUT_DIR:-artifacts}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 LOG="$OUT_DIR/release-$VERSION_NAME-$STAMP.log"

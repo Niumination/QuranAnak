@@ -10,8 +10,21 @@
          dikirim ke mana pun: tidak ada akun, analitik, atau iklan. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- D1/D2 (Android 11+, targetSdk 36): tanpa <queries> ini aplikasi TIDAK bisa
+         me-bind ke layanan TTS perangkat (TextToSpeech.OnInitListener tidak pernah
+         dipanggil / suara Arab tidak pernah terdeteksi). Sengaja memakai <intent>
+         (bukan nama package) agar semua mesin TTS ditemukan — Google, Samsung, Xiaomi, dsb. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <!-- allowBackup=false: rekaman suara anak (filesDir/recordings) dan progres TIDAK boleh
+         ikut auto-backup Google — kebijakan privasi menjanjikan data tetap di perangkat. -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:icon="@drawable/ic_launcher"
         android:label="QuranAnak"
         android:supportsRtl="true"

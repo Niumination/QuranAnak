@@ -2,8 +2,8 @@
 
 Panduan singkat memasang build debug QuranAnak v0.2.0 di HP Android sungguhan lalu menjalankan checklist uji runtime.
 
-APK uji: `artifacts/QuranAnak-0.2.0-debug.apk`
-(SHA-256 `20f278bf3e4644c260e72c1b648b0b51c99fc8dbaedda60b4c64cc3dd7889e01`, package `id.niumination.qurananak.debug`)
+APK uji: `artifacts/QuranAnak-0.2.0-debug.apk` (build 2e19b9b, terbaru)
+(SHA-256 `ff004812a681b10fb51a5db4cec476288e6da7823668f6f6bd0bc4c16eb8e353`, package `id.niumination.qurananak.debug`)
 
 Perangkat di tailnet ini: **infinix-gt-30-pro** (Android).
 

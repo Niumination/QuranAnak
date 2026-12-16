@@ -2,9 +2,7 @@
 package id.niumination.qurananak.ui
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -303,12 +301,15 @@ fun ListenRepeatScreen(
                     if (ayahFile == null && !tts.arabicVoiceAvailable()) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Data suara Arab belum terpasang di HP ini, jadi TTS akan melafalkan dengan pelafalan yang keliru.",
+                            if (tts.arabicNetworkOnly())
+                                "Suara Arab di HP ini hanya tersedia online. Aplikasi tidak memakai TTS online, jadi tombol dengar ayat belum bisa bersuara sampai data suara Arab offline dipasang."
+                            else
+                                "Data suara Arab belum terpasang di HP ini. Selama belum dipasang, tombol dengar ayat menampilkan pesan — teks Arab TIDAK akan dibacakan dengan pelafalan Indonesia yang keliru.",
                             fontSize = 12.sp, color = Color(0xFFB91C1C), lineHeight = 17.sp,
                         )
                         Spacer(Modifier.height(6.dp))
                         BigButton("🔈 Pasang Suara Arab", bg = Color(0xFFF59E0B)) {
-                            runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
+                            tts.openTtsSettings(context)
                         }
                     }
                 }

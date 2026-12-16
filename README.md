@@ -14,7 +14,7 @@ dokumen berbeda, dokumen itu yang benar.
 - Keputusan fondasi v0.1: [`docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md`](docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md)
 - Status build: [`docs/BUILD-STATUS.md`](docs/BUILD-STATUS.md)
 
-- Package: `id.niumination.qurananak` · Kotlin + Jetpack Compose · minSdk 24 · targetSdk 34
+- Package: `id.niumination.qurananak` · Kotlin + Jetpack Compose · minSdk 24 · targetSdk 36
 - v0.2.0 (code 2): tanpa iklan, tanpa akun, progres lokal (Room + SharedPreferences).
   Internet hanya untuk mengunduh audio qari bila `AUDIO_BASE_URL` diisi; tanpa itu
   aplikasi berjalan offline dengan TTS perangkat.

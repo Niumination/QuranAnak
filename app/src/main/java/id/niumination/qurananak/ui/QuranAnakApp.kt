@@ -3,9 +3,7 @@ package id.niumination.qurananak.ui
 
 import android.app.Activity
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.speech.tts.TextToSpeech
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import id.niumination.qurananak.BuildConfig
 import id.niumination.qurananak.audio.AudioRepository
@@ -110,6 +109,27 @@ fun QuranAnakApp() {
             qari.release()
             if (recorder.isRecording) recorder.stop()
         }
+    }
+    // v0.2.1 (G1) — D6: saat aplikasi kembali ke depan (mis. setelah user memasang data
+    // suara Arab di pengaturan TTS), baca ulang daftar voice tanpa perlu restart aplikasi.
+    val ttsLifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(ttsLifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) tts.refresh()
+        }
+        ttsLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { ttsLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    // v0.2.1 (G1) — D8/D10: status TTS yang terlihat (bukan diam). Semua callback TtsHelper
+    // sudah dikirim di main thread; onStatus → recomposition (progressVersion++).
+    var ttsError by remember { mutableStateOf<String?>(null) }
+    DisposableEffect(tts) {
+        tts.listener = object : TtsHelper.Listener {
+            override fun onStatus(status: TtsHelper.Status) { progressVersion++ }
+            override fun onSpeakingChanged(speaking: Boolean) { /* indikator opsional */ }
+            override fun onError(message: String) { ttsError = message }
+        }
+        onDispose { tts.listener = null }
     }
     LaunchedEffect(Unit) { store.bumpSession() }
     // Batas waktu layar (F4): hitung menit belajar HANYA saat aplikasi di depan.
@@ -194,6 +214,24 @@ fun QuranAnakApp() {
                         showRest = false
                         (context as? Activity)?.finish()
                     }) { Text("Istirahat dulu") }
+                },
+            )
+        }
+        // v0.2.1 (G1) — D13: tanpa data suara Arab, teks Arab TIDAK dibacakan dengan pelafalan
+        // default; anak mendapat pesan yang jelas + jalan pintas ke pengaturan TTS.
+        ttsError?.let { msg ->
+            AlertDialog(
+                onDismissRequest = { ttsError = null },
+                title = { Text("Suara Arab belum siap") },
+                text = { Text(msg) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        ttsError = null
+                        tts.openTtsSettings(context)
+                    }) { Text("Buka pengaturan TTS") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { ttsError = null }) { Text("Tutup") }
                 },
             )
         }
@@ -625,9 +663,16 @@ private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Uni
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        if (tts.arabicVoiceAvailable())
-                            "Suara TTS Arab terpasang: ${tts.arabicVoiceName()}. Tetap hanya pengganti sementara qari."
-                        else "Data suara Arab BELUM terpasang di HP ini. Contoh sebutan Arab akan salah sampai suara Arab dipasang di pengaturan TTS.",
+                        when {
+                            tts.currentStatus().state == TtsHelper.State.ERROR ->
+                                "Mesin TTS perangkat tidak tersedia/tidak bisa dipakai. Pasang atau pilih mesin TTS di pengaturan (mis. Google Text-to-Speech)."
+                            tts.arabicVoiceAvailable() ->
+                                "Suara TTS Arab terpasang: ${tts.arabicVoiceName()}. Tetap hanya pengganti sementara qari."
+                            tts.arabicNetworkOnly() ->
+                                "Suara Arab di HP ini hanya tersedia ONLINE. Aplikasi tidak memakai TTS online, jadi data suara Arab offline belum ada — pasang lewat pengaturan TTS."
+                            else ->
+                                "Data suara Arab BELUM terpasang di HP ini. Contoh sebutan Arab akan salah sampai suara Arab dipasang di pengaturan TTS."
+                        },
                         fontSize = 13.sp,
                         color = if (tts.arabicVoiceAvailable()) GraySoft else Color(0xFFB91C1C),
                         lineHeight = 19.sp,
@@ -635,7 +680,7 @@ private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Uni
                     if (!tts.arabicVoiceAvailable()) {
                         Spacer(Modifier.height(8.dp))
                         BigButton("🔈 Pasang Suara Arab (pengaturan TTS)", bg = Color(0xFFF59E0B)) {
-                            runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
+                            tts.openTtsSettings(context)
                         }
                     }
                 }
