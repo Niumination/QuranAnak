@@ -1,68 +1,79 @@
 # Build Status — QuranAnak
 
-Terakhir diverifikasi: 2026-12-15 (VPS cloudbaik, JDK 21 lokal) — v0.2.0
+Terakhir diverifikasi: 2026-12-16 (VPS cloudbaik, JDK 21 lokal) — v0.2.0, targetSdk 36
 
-## Hasil build lokal v0.2.0
+## Hasil build lokal v0.2.0 (final, SDK 36)
 
-- Perintah: `./gradlew testDebugUnitTest assembleDebug` → **BUILD SUCCESSFUL**
-- Unit test: `ContentTest` **7/7 lulus** (28 huruf unik, 11 surah = Al-Fatihah +
-  Juz 30 (10 surah), total 55 ayat, urutan mushaf An-Nas → Al-Fil terjaga,
-  Al-Ikhlas tidak diduplikasi, setiap potongan ayat substring ayatnya,
-  kunci jawaban kuis valid, cakupan kuis ≥ 60%, logika sembunyi-kata)
-- APK debug: `artifacts/QuranAnak-0.2.0-debug.apk`
-  - Ukuran: 10.738.063 byte
-  - SHA-256: `20f278bf3e4644c260e72c1b648b0b51c99fc8dbaedda60b4c64cc3dd7889e01`
-  - Badging (aapt): package `id.niumination.qurananak.debug`, versionCode 2,
-    versionName `0.2.0-debug`, minSdk 24, targetSdk 34, label `QuranAnak`
-  - Permission: `RECORD_AUDIO` (rekaman suara anak, lokal, F4),
-    `INTERNET` + `ACCESS_NETWORK_STATE` (unduh audio qari on-demand bila
-    `AUDIO_BASE_URL` diisi; tanpa itu aplikasi offline), serta permission
-    internal AndroidX. **Tanpa iklan, tanpa akses lokasi/kontak.**
-- Dependensi baru v0.2: Media3 ExoPlayer 1.4.1 (pemutar qari + repeat),
-  Room 2.6.1 + kapt (setoran, log menit harian, lencana),
-  kotlinx-coroutines-android 1.8.1, lifecycle-runtime-ktx 2.8.2.
-- `artifacts/*.apk` di-gitignore; APK adalah artefak disk, bukan isi repo.
+- Toolchain: Gradle **8.11.1**, AGP **8.9.1**, Kotlin 1.9.25, Compose compiler 1.5.15,
+  compileSdk **36**, targetSdk **36**, minSdk 24, JDK 21 lokal (CI: JDK 17).
+- Perintah: `./gradlew testDebugUnitTest assembleRelease bundleRelease assembleDebug`
+  → **BUILD SUCCESSFUL**
+- Unit test: `ContentTest` **7/7 lulus** (11 surah = Al-Fatihah + Juz 30, 55 ayat,
+  urutan mushaf An-Nas → Al-Fil, Al-Ikhlas tidak diduplikasi, chunk substring,
+  kunci kuis valid, cakupan kuis ≥ 60%, sembunyi-kata).
+- Artefak (di `artifacts/`, gitignored):
 
-## Hasil build lokal v0.1.0 (arsip)
+| Artefak | Ukuran | SHA-256 |
+|---|---|---|
+| `QuranAnak-0.2.0-debug.apk` | 10.744.083 B | `d495b1e2202b8eca7df6b1d0b21dd57e962bfab087a8b910be490e3bc5eb84c5` |
+| `QuranAnak-0.2.0-release.apk` | 8.033.439 B | `b32188393672436071d92848b716604d4b6db0005bd6bd763413b74eafab9f07` |
+| `QuranAnak-0.2.0-release.aab` | 7.739.714 B | `43af5be11822dd0d35f6c14679ebe9d0ded48f03ab496ca20d1579e3353418aa` |
 
-- `./gradlew testDebugUnitTest assembleDebug` → BUILD SUCCESSFUL (3m 40s);
-  unit test 4/4; APK 8.009.552 byte, SHA-256
-  `d09ae1d41616820642d4e3aac4b1ccd0f63303a9baa4a833af3de73420969b80`;
-  hanya permission internal AndroidX (tanpa INTERNET).
+- Badging release (aapt 36.0.0): package `id.niumination.qurananak`, versionCode 2,
+  versionName `0.2.0`, minSdk 24, **targetSdk 36**, compileSdk 36.
+  Permission: `RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE`, permission internal AndroidX.
+  Tanpa iklan, tanpa lokasi/kontak.
+- Debug: package `id.niumination.qurananak.debug`, `0.2.0-debug`, targetSdk 36.
+
+## Signing release
+
+- Keystore: `/root/keys/qurananak/qurananak-release.keystore` (PKCS12, RSA 4096,
+  alias `qurananak`, berlaku sampai 2054) — **di luar repo**.
+- `key.properties` di root repo (gitignored) + salinan password di
+  `/root/keys/qurananak/README.txt`. **Wajib dicadangkan** ke penyimpanan aman.
+- Sertifikat AAB terverifikasi (`keytool -printcert -jarfile`):
+  Owner `CN=Niumination, OU=QuranAnak, O=Niumination, L=Aceh Tengah, ST=Aceh, C=ID`,
+  SHA-256 `5A:80:90:69:5D:C3:E1:4A:EC:7D:66:F4:7D:85:39:07:CC:E2:EA:D4:64:81:81:0B:0F:B1:0A:41:05:2E:54:92`.
+- R8/minify sengaja mati pada rilis pertama.
+
+## Distribusi uji
+
+- **Taildrop**: `QuranAnak-0.2.0-release.apk` dan `QuranAnak-0.2.0-debug.apk`
+  dikirim 2026-12-16 ke `infinix-gt-30-pro` (Android, aktif di tailnet) via
+  `tailscale file cp`.
+- Panduan pasang + checklist: `docs/TESTING-ON-DEVICE.md` dan
+  `docs/handoff/03-uji-perangkat/`.
 
 ## CI
 
 - `.github/workflows/android.yml`: unit test + `assembleDebug` + upload artifact
-  (JDK 17). **Run GitHub pertama GAGAL** di langkah `android-actions/setup-android@v3`
-  pada image runner `ubuntu-26.04` (`sdkmanager` exit 1, paket `tools` sudah tidak
-  ada di SDK repo). Diperbaiki 2026-12-15: action pihak ketiga diganti instal SDK
-  langsung dari SDK bawaan runner (`sdkmanager --licenses` + `platforms;android-34`
-  + `build-tools;34.0.0` + `platform-tools`).
-- **Run `49609362285` (commit `cad2c9a`) HIJAU**: Install Android SDK packages ✓,
-  Unit tests ✓, Assemble debug APK ✓, Upload APK ✓.
-- Anotasi non-fatal: Node.js 20 deprecated pada actions versi lama; `setup-java@v4`
-  deprecated (sarankan v5). Tidak memblokir build.
-- CI untuk commit v0.2.0: lihat riwayat run setelah push (dokumen ini diperbarui
-  setelah run hijau/merah teramati).
+  (JDK 17, sekarang memasang `platforms;android-36` + `build-tools;36.0.0`).
+- Run `49609362285` (v0.1 toolchain) HIJAU; run `49613031365` (v0.2.0) HIJAU.
+- CI untuk commit SDK 36: lihat riwayat run setelah push (diperbarui setelah teramati).
 
 ## Runtime
 
-- **Belum terverifikasi di perangkat/emulator.** Tidak ada klaim runtime di
-  dokumen ini. Langkah verifikasi berikutnya: install APK debug di HP Android
-  (atau emulator), uji setiap modul (huruf, kata, dengar-tiru, hafalan, makna,
-  gerbang & dasbor orang tua, batas waktu layar, rekam suara), dengarkan TTS
-  Arab, dan catat di file ini.
-- Kualitas TTS Arab sangat bergantung mesin TTS perangkat. Contoh bacaan
-  manusia (qari terkurasi) belum ada di build ini — lihat
-  `docs/F1-AUDIO-QARI.md` untuk syarat lengkapnya.
+- **Belum terverifikasi di perangkat.** APK sudah terkirim ke HP (Taildrop) tetapi
+  hasil uji belum dilaporkan. Perubahan targetSdk 36 mengaktifkan edge-to-edge dan
+  predictive back paksa Android 16: sudah ditangani di kode
+  (`enableEdgeToEdge()` + inset `safeDrawing`, `BackHandler`) tetapi WAJIB diuji
+  di HP Android 14/15/16.
+- Kualitas TTS Arab bergantung mesin TTS perangkat; audio qari belum ada
+  (`docs/F1-AUDIO-QARI.md`).
+
+## Hasil build lokal v0.1.0 (arsip)
+
+- BUILD SUCCESSFUL (3m 40s); unit test 4/4; APK 8.009.552 B, SHA-256
+  `d09ae1d41616820642d4e3aac4b1ccd0f63303a9baa4a833af3de73420969b80`;
+  hanya permission internal AndroidX (tanpa INTERNET).
 
 ## Yang wajib sebelum rilis publik
 
-1. Pemeriksaan makna anak oleh guru/ustaz yang ahli (lihat
-   `docs/CONTENT-REVIEW-CHECKLIST.md`).
+1. Pemeriksaan makna anak oleh guru/ustaz (formulir terisi:
+   `docs/handoff/02-telaah-guru/04-formulir-telaah-terisi.xlsx`).
 2. Proofreading teks mushaf huruf demi huruf terhadap mushaf cetak.
-3. Rekaman audio qari berlisensi per ayat (lihat `docs/F1-AUDIO-QARI.md`),
-   atau label jujur yang setara.
+3. Rekaman audio qari berlisensi per ayat (`docs/F1-AUDIO-QARI.md`).
 4. Uji di perangkat nyata + usability test anak/orang tua.
-5. Signing release + Play Billing (langganan pembelajaran) bila dimonetisasi;
-   semua pembelian di balik parental gate (lihat `docs/PLAY-STORE-LISTING.md`).
+5. Keputusan lisensi 55 terjemahan Indonesia.
+6. Play Console: akun, Data Safety, content rating, upload AAB
+   (`docs/handoff/04-rilis-play/`).

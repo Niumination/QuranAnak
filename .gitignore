@@ -10,4 +10,5 @@ artifacts/*.apk
 artifacts/*.aab
 *.keystore
 keystore.properties
+key.properties
 .DS_Store

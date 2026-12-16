@@ -1,0 +1,63 @@
+{
+  "_comment": "Usulan entri registry QuranAnak v0.2.0 — tempel ke ecosystem-vps.json / katalog sesuai skema. Field 'unverified' menandai klaim yang diwarisi dari ringkasan sesi (bukan diperiksa ulang di sesi ini).",
+  "id": "qurananak",
+  "nama": "QuranAnak",
+  "jenis": "android-app",
+  "deskripsi": "Aplikasi belajar & menghafal surah pendek Juz 30 untuk anak — tanpa iklan, tanpa pelacakan",
+  "status": "v0.2.0-terverifikasi-lokal-uji-perangkat-belum",
+  "versi": "0.2.0",
+  "commit": "01bec66",
+  "repo": {
+    "url": "https://github.com/Niumination/QuranAnak",
+    "branch": "main",
+    "visibilitas": "tidak diketahui (404 publik saat dicek 2026-12-16)"
+  },
+  "paket": {
+    "applicationId": "id.niumination.qurananak",
+    "debugApplicationId": "id.niumination.qurananak.debug",
+    "minSdk": 24,
+    "targetSdk": 34,
+    "targetSdk_wajib_play": 36,
+    "catatan_sdk": "Sejak 31 Agu 2026 Play menolak upload targetSdk < 36 — bump wajib sebelum rilis (lihat 04-rilis-play/02-cek-sebelum-upload.md)."
+  },
+  "build": {
+    "apkDebug": {
+      "path": "artifacts/QuranAnak-0.2.0-debug.apk",
+      "bytes": 10738063,
+      "sha256": "20f278bf3e4644c260e72c1b648b0b51c99fc8dbaedda60b4c64cc3dd7889e01",
+      "unverified": true
+    },
+    "unitTest": "ContentTest 7/7 lulus",
+    "ci": {
+      "provider": "github-actions",
+      "run": "49613031365",
+      "status": "hijau",
+      "unverified": true
+    }
+  },
+  "konten": {
+    "surah": 11,
+    "ayat": 55,
+    "daftar": ["Al-Fatihah", "An-Nas", "Al-Falaq", "Al-Ikhlas", "Al-Masad", "An-Nasr", "Al-Kafirun", "Al-Kawthar", "Al-Ma'un", "Quraisy", "Al-Fil"]
+  },
+  "kesiapan_rilis": {
+    "kode_dan_unit_test": "hijau (unverified di sesi ini)",
+    "uji_perangkat_nyata": "BELUM — checklist: 03-uji-perangkat/",
+    "telaah_guru": "BELUM — formulir: 02-telaah-guru/",
+    "audio_qari": "BELUM ADA (v0.3.0) — kontrak: 01-audio-qari/",
+    "signing": "BELUM — 04-rilis-play/01-signing-release.md",
+    "play_console": "BELUM — 04-rilis-play/",
+    "target_api_play": "BLOCKER — targetSdk 34 → 36",
+    "lisensi_terjemahan": "PERLU KEPUTUSAN — 04-rilis-play/06-asesmen-policy-dan-rating.md §C",
+    "aset_play": "SELESAI 2026-12-16 — ikon 512x512 + feature graphic 1024x500 (04-rilis-play/assets/); tinggal screenshot dari perangkat",
+    "kebijakan_privasi": "SITUS SELESAI (04-rilis-play/privacy-site/); Vercel project qurananak-privasi (prj_VU7A5c29Kzye4ZcQWxlgkjsEsLMM) dibuat, deployment belum — vercel deploy --prod di mesin lokal"
+  },
+  "handoff_opencode": "opencode/HANDOFF-OPENCODE.md + opencode/PROMPT-OPENCODE.md + opencode/verify.sh (teruji 2 kondisi)",
+  "registry": {
+    "commit_terakhir": "524b6da",
+    "diperbarui_ke": "0.2.0",
+    "unverified": true
+  },
+  "dokumen_paket": "00-MULAI-DI-SINI.md + folder 01..05 (paket lanjutan 2026-12-16)",
+  "terakhir_diperiksa": "2026-12-16"
+}

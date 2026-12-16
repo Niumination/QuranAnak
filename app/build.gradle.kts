@@ -1,4 +1,6 @@
 // file: app/build.gradle.kts — QuranAnak (Belajar Quran Anak: Baca, Hafal, Paham)
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -7,18 +9,36 @@ plugins {
 
 android {
     namespace = "id.niumination.qurananak"
-    compileSdk = 34
+    compileSdk = 36
+
+    // Kredensial rilis dibaca dari key.properties (gitignored). Bila tidak ada,
+    // build release tetap jalan tetapi TIDAK ter-sign (hanya untuk CI/cek kompilasi).
+    val keystorePropsFile = rootProject.file("key.properties")
+    val keystoreProps = Properties().apply {
+        if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
+    }
 
     defaultConfig {
         applicationId = "id.niumination.qurananak"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 2
         versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Kosong = mode offline murni. Isi dengan URL HTTPS hosting audio qari berlisensi
         // (mis. https://cdn.contoh.id/qurananak/audio/) untuk download on-demand.
         buildConfigField("String", "AUDIO_BASE_URL", "\"\"")
+    }
+
+    signingConfigs {
+        if (keystorePropsFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -28,8 +48,11 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            // No signing config yet: supply a keystore out of band before Play upload.
+            // Rilis pertama: R8/minify sengaja mati (lihat scripts/release-v0.2.0.sh).
             isMinifyEnabled = false
+            if (keystorePropsFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

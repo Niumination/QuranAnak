@@ -241,7 +241,7 @@ dan perbarui kuesioner saat fitur rekam mendarat.
 | Parental gate untuk area ortu & pembelian | Ya | Ada (gerbang matematika) | Screenshot + kode; soal diacak, bukan 7+5 statis |
 | Tanpa iklan pihak ketiga | Ya | Tidak ada ad SDK | `build.gradle` tanpa dependency iklan; manifest tanpa INTERNET |
 | Tanpa pengumpulan data anak | Ya | Lokal saja | Tidak ada INTERNET; tidak ada analytics SDK |
-| Kebijakan privasi publik | Ya | Belum ada URL | Halaman statis + URL di Play Console & dalam app (area ortu) |
+| Kebijakan privasi publik | Ya | LIVE: https://qurananak-privasi.vercel.app (TERVERIFIKASI 2026-12-16) | Halaman statis + URL di Play Console & dalam app (area ortu) |
 | Data safety form | Ya | Isi: no data collected, no data shared | Konsisten dengan manifest |
 | Konten sesuai usia | Ya | Ayat & makna untuk anak | Review guru (lihat checklist konten) |
 | Tanpa fitur sosial / chat / UGC | Ya | Tidak ada | Tidak ada modul berbagi |
@@ -251,11 +251,14 @@ dan perbarui kuesioner saat fitur rekam mendarat.
 | Tanpa meminta izin berlebihan | Ya | Mikrofon saja saat rekam | Manifest minimal |
 | IAP di balik gate + harga jelas | Ya | Freemium | Screenshot gate + dialog harga |
 
-### URL kebijakan privasi (placeholder)
+### URL kebijakan privasi (LIVE — TERVERIFIKASI)
 
 ```
-https://[domain-qurananak]/privasi
+https://qurananak-privasi.vercel.app
 ```
+
+Status: LIVE / TERVERIFIKASI 2026-12-16 — HTTP 200, root mengarah ke
+`/kebijakan-privasi/`, di-deploy pada proyek Vercel `qurananak-privasi`.
 
 Harus: dapat diakses publik tanpa login, memuat teks §9 di bawah, dan mencantumkan
 email kontak yang aktif. Play Console menolak listing Families tanpa URL ini.
@@ -364,7 +367,7 @@ baris pertama hijau.
 | 3 | **Proofreading mushaf** huruf demi huruf terhadap mushaf cetak | Ya | Kolom proofread terisi; tidak ada ayat tanpa tanda tangan |
 | 4 | **Signing release** (keystore di luar repo, disimpan aman) | Ya | `assembleRelease` ter-sign; SHA-256 dicatat di BUILD-STATUS |
 | 5 | **Play Console**: akun developer, app created, data safety, Families declaration | Ya | App di track internal lolos review |
-| 6 | **URL kebijakan privasi** publik (§9) | Ya | URL hidup, teks sama dengan draf |
+| 6 | **URL kebijakan privasi** publik (§9) | Ya | LIVE https://qurananak-privasi.vercel.app (TERVERIFIKASI 2026-12-16); teks sama dengan draf |
 | 7 | **Uji perangkat nyata** minimal 2 HP Android, catat di BUILD-STATUS | Ya | Tabel perangkat + hasil |
 | 8 | **Usability test** 3–5 anak + orang tua | Disarankan | Catatan kendala + perbaikan |
 | 9 | **APK/AAB < 30 MB** setelah audio on-demand | Ya (target) | Ukuran bundle dicatat |

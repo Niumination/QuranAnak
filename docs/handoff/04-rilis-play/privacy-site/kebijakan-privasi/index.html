@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi — QuranAnak</title>
+<meta name="description" content="Kebijakan privasi aplikasi QuranAnak: tidak ada iklan, tidak ada pelacakan, tidak ada data yang dikumpulkan.">
+<style>
+  :root{--bg:#0e2a33;--ink:#1c2b30;--muted:#5b6b70;--accent:#0f766e;--gold:#d9a514;--card:#ffffff;--line:#dfe7e9}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;background:linear-gradient(160deg,#0e2a33 0%,#123a4a 45%,#1a2a55 100%);color:var(--ink);line-height:1.65}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 16px 64px}
+  header.hero{color:#fff;text-align:center;padding:28px 8px 22px}
+  header.hero .moon{font-size:38px;line-height:1}
+  header.hero h1{font-size:1.55rem;margin:10px 0 4px;letter-spacing:.2px}
+  header.hero p{color:#cfe3e6;margin:0;font-size:.95rem}
+  main{background:var(--card);border-radius:16px;padding:26px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  h2{color:var(--accent);font-size:1.12rem;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  h2:first-of-type{margin-top:8px}
+  p,li{font-size:.98rem}
+  .meta{color:var(--muted);font-size:.88rem;margin:0 0 6px}
+  .pill{display:inline-block;background:#e8f5f1;color:#0f5132;border:1px solid #bfe3d6;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;margin:2px 6px 2px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.93rem}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f2f7f8}
+  .box{background:#fff8e6;border:1px solid #f0dca6;border-radius:10px;padding:12px 14px;margin:12px 0}
+  .box b{color:#7a5a00}
+  footer{color:#bcd3d7;text-align:center;font-size:.82rem;padding-top:22px}
+  code{background:#eef3f4;border-radius:4px;padding:1px 6px;font-size:.9em}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="moon">🌙</div>
+    <h1>Kebijakan Privasi — QuranAnak</h1>
+    <p>Belajar Juz 30 untuk anak · tanpa iklan · tanpa pelacakan</p>
+  </header>
+
+  <main>
+    <p class="meta"><b>Terakhir diperbarui:</b> 16 Desember 2026</p>
+    <p class="meta"><b>Berlaku untuk:</b> aplikasi Android QuranAnak (paket <code>id.niumination.qurananak</code>), versi 0.2.x</p>
+    <p>
+      <span class="pill">Tanpa iklan</span><span class="pill">Tanpa pelacakan</span><span class="pill">Tanpa akun</span><span class="pill">Data tetap di perangkat</span>
+    </p>
+
+    <h2>1. Ringkasan singkat</h2>
+    <p>QuranAnak adalah aplikasi belajar membaca dan menghafal surah-surah pendek Al-Qur'an untuk anak.
+      <b>Kami tidak mengumpulkan data pribadi Anak maupun Orang Tua. Tidak ada iklan. Tidak ada pelacakan. Tidak ada akun.</b></p>
+
+    <h2>2. Data apa yang ada di perangkat Anak</h2>
+    <p>Aplikasi menyimpan hal berikut <b>hanya di dalam perangkat</b> — tidak pernah dikirim ke server kami:</p>
+    <table>
+      <tr><th>Data</th><th>Disimpan di</th><th>Untuk apa</th></tr>
+      <tr><td>Progres belajar (surah/ayat yang selesai)</td><td>penyimpanan internal aplikasi (database lokal)</td><td>melanjutkan peta petualangan</td></tr>
+      <tr><td>Setoran hafalan &amp; validasi orang tua</td><td>database lokal</td><td>menunjukkan riwayat setoran</td></tr>
+      <tr><td>Log menit pemakaian harian</td><td>database lokal</td><td>menghitung batas waktu layar</td></tr>
+      <tr><td>Lencana</td><td>database lokal</td><td>motivasi</td></tr>
+      <tr><td>Rekaman suara Anak</td><td>folder internal aplikasi (<code>filesDir/recordings</code>)</td><td>memutar ulang &amp; membandingkan suara</td></tr>
+      <tr><td>Pengaturan batas waktu layar</td><td>penyimpanan lokal</td><td>mengingat pilihan orang tua</td></tr>
+    </table>
+    <p>Data ini <b>tidak pernah diunggah</b>, <b>tidak dibagikan</b> ke siapa pun, dan <b>tidak dipakai untuk iklan atau analitik</b>.
+      Orang Tua dapat menghapus semuanya kapan pun dengan: <b>Pengaturan Android → Aplikasi → QuranAnak → Penyimpanan → Hapus data</b>
+      (atau <i>Clear storage</i>), atau dengan menghapus aplikasi.</p>
+
+    <h2>3. Izin yang dipakai</h2>
+    <table>
+      <tr><th>Izin</th><th>Kapan diminta</th><th>Kenapa</th></tr>
+      <tr><td>Mikrofon (<code>RECORD_AUDIO</code>)</td><td><b>hanya saat Anak pertama kali menekan tombol rekam</b></td><td>merekam suara Anak untuk dibandingkan dengan bacaan qari</td></tr>
+      <tr><td>Internet (<code>INTERNET</code>) &amp; status jaringan (<code>ACCESS_NETWORK_STATE</code>)</td><td>otomatis, tanpa dialog</td><td>mengunduh berkas audio bacaan qari — <b>bila</b> fitur audio diaktifkan</td></tr>
+    </table>
+    <p>Aplikasi <b>tidak meminta</b> akses lokasi, kontak, kamera, penyimpanan bersama, maupun iklan.
+      Menolak izin mikrofon tidak menghentikan aplikasi: fitur lain tetap berjalan.</p>
+
+    <h2>4. Koneksi internet</h2>
+    <p>Aplikasi hanya terhubung ke internet untuk <b>mengunduh berkas audio bacaan Al-Qur'an</b> dari alamat server yang ditetapkan pengembang
+      (fitur audio belum diaktifkan pada versi 0.2.x; selama belum diaktifkan, aplikasi tidak membuat koneksi internet sama sekali).
+      Permintaan unduhan itu tidak mengirim data pribadi Anak — hanya nama berkas audio.</p>
+    <p>Kami tidak memakai layanan pihak ketiga untuk analitik, iklan, atau pelacakan (tidak ada Google Analytics, Firebase, Crashlytics, AdMob, dsb).</p>
+
+    <h2>5. Data anak (COPPA / GDPR-K / Families Policy)</h2>
+    <p>Kami tidak mengetahui, mengumpulkan, meminta, atau menyimpan data pribadi anak yang dapat diidentifikasi.
+      Rekaman suara Anak tetap <b>di dalam perangkat</b> dan tidak pernah dikirim ke kami atau pihak lain.
+      Bila Orang Tua/Anak ingin menghapus rekaman tersebut, gunakan langkah di bagian 2.</p>
+
+    <h2>6. Pembagian data dengan pihak ketiga</h2>
+    <p><b>Tidak ada.</b> Kami tidak menjual, menyewakan, atau membagikan data ke pihak ketiga mana pun.</p>
+
+    <h2>7. Keamanan</h2>
+    <p>Data lokal disimpan dalam area penyimpanan internal aplikasi yang tidak dapat dibaca aplikasi lain pada perangkat yang tidak di-root.
+      Unduhan audio (bila diaktifkan kelak) memakai HTTPS.</p>
+
+    <h2>8. Perubahan kebijakan</h2>
+    <p>Bila kebijakan ini berubah, versi baru akan diterbitkan di halaman ini dengan tanggal "Terakhir diperbarui" yang baru.
+      Perubahan yang berdampak pada data Anak akan diumumkan di catatan rilis aplikasi.</p>
+
+    <h2>9. Kontak</h2>
+    <div class="box"><b>Pertanyaan tentang kebijakan ini:</b><br>
+      Afrizal Munthe (Niumination) — <a href="mailto:archk4li@gmail.com">archk4li@gmail.com</a></div>
+
+    <p style="color:#5b6b70;font-size:.88rem;margin-top:18px"><i>QuranAnak — aplikasi pendidikan Al-Qur'an untuk anak. Dibuat untuk keluarga; tanpa iklan, tanpa pelacakan.</i></p>
+  </main>
+
+  <footer>QuranAnak · id.niumination.qurananak · halaman ini statis dan tidak memasang cookie/pelacak</footer>
+</div>
+</body>
+</html>

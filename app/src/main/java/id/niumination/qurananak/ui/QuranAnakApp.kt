@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -145,26 +148,30 @@ fun QuranAnakApp() {
         Surface(modifier = Modifier.fillMaxSize(), color = Cream) {
             @Suppress("UNUSED_EXPRESSION")
             progressVersion
-            when (val s = screen) {
-                Screen.Home -> HomeScreen(store) { screen = it }
-                Screen.Path -> PathScreen(store, onOpenSurah = { screen = Screen.ListenRepeat(it) }, onBack = { screen = Screen.Home })
-                Screen.Letters -> LettersScreen(store, onOpen = { screen = Screen.LetterDetail(it) }, onBack = { screen = Screen.Home })
-                is Screen.LetterDetail -> LetterDetailScreen(
-                    index = s.index, store = store, tts = tts,
-                    onBack = { screen = Screen.Letters },
-                    onOpen = { screen = Screen.LetterDetail(it) },
-                    onProgress = onProgress,
-                )
-                Screen.Words -> WordsScreen(tts, onBack = { screen = Screen.Home })
-                is Screen.ListenRepeat -> ListenRepeatScreen(
-                    initialSurahIndex = s.surahIndex, store = store, tts = tts, qari = qari,
-                    audioRepo = audioRepo, recorder = recorder,
-                    onBack = { screen = Screen.Path }, onProgress = onProgress,
-                )
-                Screen.Memorize -> MemorizeScreen(store, tts, qari, audioRepo, onBack = { screen = Screen.Home })
-                Screen.Meaning -> MeaningScreen(store, onBack = { screen = Screen.Home }, onProgress = onProgress)
-                Screen.ParentGate -> ParentGateScreen(onPass = { screen = Screen.Parent }, onBack = { screen = Screen.Home })
-                Screen.Parent -> ParentScreen(store, onBack = { screen = Screen.Home }, onProgress = onProgress)
+            // targetSdk 36 (edge-to-edge dipaksa): konten menjauh dari status bar
+            // dan navigation bar, latar krem tetap mengisi seluruh layar.
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                when (val s = screen) {
+                    Screen.Home -> HomeScreen(store) { screen = it }
+                    Screen.Path -> PathScreen(store, onOpenSurah = { screen = Screen.ListenRepeat(it) }, onBack = { screen = Screen.Home })
+                    Screen.Letters -> LettersScreen(store, onOpen = { screen = Screen.LetterDetail(it) }, onBack = { screen = Screen.Home })
+                    is Screen.LetterDetail -> LetterDetailScreen(
+                        index = s.index, store = store, tts = tts,
+                        onBack = { screen = Screen.Letters },
+                        onOpen = { screen = Screen.LetterDetail(it) },
+                        onProgress = onProgress,
+                    )
+                    Screen.Words -> WordsScreen(tts, onBack = { screen = Screen.Home })
+                    is Screen.ListenRepeat -> ListenRepeatScreen(
+                        initialSurahIndex = s.surahIndex, store = store, tts = tts, qari = qari,
+                        audioRepo = audioRepo, recorder = recorder,
+                        onBack = { screen = Screen.Path }, onProgress = onProgress,
+                    )
+                    Screen.Memorize -> MemorizeScreen(store, tts, qari, audioRepo, onBack = { screen = Screen.Home })
+                    Screen.Meaning -> MeaningScreen(store, onBack = { screen = Screen.Home }, onProgress = onProgress)
+                    Screen.ParentGate -> ParentGateScreen(onPass = { screen = Screen.Parent }, onBack = { screen = Screen.Home })
+                    Screen.Parent -> ParentScreen(store, onBack = { screen = Screen.Home }, onProgress = onProgress)
+                }
             }
         }
         if (showRest) {

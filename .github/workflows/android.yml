@@ -27,7 +27,7 @@ jobs:
           SDKMGR="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)"
           echo "sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
-          "$SDKMGR" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          "$SDKMGR" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Assemble debug APK

@@ -1,7 +1,7 @@
 // file: AudioRepository.kt — katalog + unduhan audio qari (lokal, atomik).
-// Kontrak nama berkas:
-//   ayat  : s{surah}_a{ayah}.mp3
-//   potongan: s{surah}_a{ayah}_c{chunk}.mp3   (chunk mulai dari 1)
+// Kontrak nama berkas (sama dengan tools/audio/ dan dokumen handoff):
+//   ayat  : s{surah:03d}_a{ayah:03d}.mp3
+//   potongan: s{surah:03d}_a{ayah:03d}_c{chunk}.mp3   (chunk mulai dari 1)
 // Semua audio disimpan di filesDir/audio/. Tidak ada audio di APK; mode offline
 // murni berarti folder kosong dan pemutar jatuh ke TTS.
 package id.niumination.qurananak.audio
@@ -23,9 +23,9 @@ class AudioRepository(context: Context) {
     fun fileName(surah: Int, ayah: Int, chunk: Int? = null): String {
         require(surah >= 1) { "surah harus >= 1" }
         require(ayah >= 1) { "ayah harus >= 1" }
-        if (chunk == null) return "s${surah}_a${ayah}.mp3"
+        if (chunk == null) return "s%03d_a%03d.mp3".format(surah, ayah)
         require(chunk >= 1) { "chunk mulai dari 1" }
-        return "s${surah}_a${ayah}_c${chunk}.mp3"
+        return "s%03d_a%03d_c%d.mp3".format(surah, ayah, chunk)
     }
 
     /**

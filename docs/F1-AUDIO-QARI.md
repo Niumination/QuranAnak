@@ -10,11 +10,11 @@ dan direktori yang sama di hosting):
 
 | Isi | Pola | Contoh |
 |---|---|---|
-| Satu ayat penuh | `s{surah}_a{ayah}.mp3` | `s114_a1.mp3` |
-| Potongan ayat (chunk) | `s{surah}_a{ayah}_c{chunk}.mp3`, chunk mulai 1 | `s114_a1_c2.mp3` |
+| Satu ayat penuh | `s{surah:03d}_a{ayah:03d}.mp3` | `s114_a001.mp3` |
+| Potongan ayat (chunk) | `s{surah:03d}_a{ayah:03d}_c{chunk}.mp3`, chunk mulai 1 | `s114_a001_c2.mp3` |
 
-- `surah` = nomor surah tanpa nol depan (114, 113, …, 1).
-- `ayah` = nomor ayat tanpa nol depan.
+- `surah`/`ayah` tiga digit dengan nol depan (mushaf: 001, 105–114), sama dengan
+  `AudioRepository.fileName()` dan `tools/audio/*.py`.
 - Ekstensi `.mp3`. Format lain tidak dibaca pemutar saat ini.
 - Urutan chunk **harus sama** dengan urutan `chunks` di data surah
   (`Content.kt` / `ContentJuz30.kt`). Bila data chunk diubah, audio chunk
