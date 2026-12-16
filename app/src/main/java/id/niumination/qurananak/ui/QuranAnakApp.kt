@@ -3,7 +3,9 @@ package id.niumination.qurananak.ui
 
 import android.app.Activity
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.speech.tts.TextToSpeech
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -170,7 +172,7 @@ fun QuranAnakApp() {
                     Screen.Memorize -> MemorizeScreen(store, tts, qari, audioRepo, onBack = { screen = Screen.Home })
                     Screen.Meaning -> MeaningScreen(store, onBack = { screen = Screen.Home }, onProgress = onProgress)
                     Screen.ParentGate -> ParentGateScreen(onPass = { screen = Screen.Parent }, onBack = { screen = Screen.Home })
-                    Screen.Parent -> ParentScreen(store, onBack = { screen = Screen.Home }, onProgress = onProgress)
+                    Screen.Parent -> ParentScreen(store, tts, onBack = { screen = Screen.Home }, onProgress = onProgress)
                 }
             }
         }
@@ -514,7 +516,8 @@ private fun ParentGateScreen(onPass: () -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ParentScreen(store: ProgressStore, onBack: () -> Unit, onProgress: () -> Unit) {
+private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Unit, onProgress: () -> Unit) {
+    val context = LocalContext.current
     var confirmReset by remember { mutableStateOf(false) }
     val totalAyahs = SURAHS.sumOf { it.ayahs.size }
     val completed = store.completedAyahs()
@@ -620,6 +623,21 @@ private fun ParentScreen(store: ProgressStore, onBack: () -> Unit, onProgress: (
                         else "Sumber: ${BuildConfig.AUDIO_BASE_URL}. File disimpan lokal setelah diunduh; aplikasi tetap bisa dipakai offline.",
                         fontSize = 13.sp, color = GraySoft, lineHeight = 19.sp,
                     )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        if (tts.arabicVoiceAvailable())
+                            "Suara TTS Arab terpasang: ${tts.arabicVoiceName()}. Tetap hanya pengganti sementara qari."
+                        else "Data suara Arab BELUM terpasang di HP ini. Contoh sebutan Arab akan salah sampai suara Arab dipasang di pengaturan TTS.",
+                        fontSize = 13.sp,
+                        color = if (tts.arabicVoiceAvailable()) GraySoft else Color(0xFFB91C1C),
+                        lineHeight = 19.sp,
+                    )
+                    if (!tts.arabicVoiceAvailable()) {
+                        Spacer(Modifier.height(8.dp))
+                        BigButton("🔈 Pasang Suara Arab (pengaturan TTS)", bg = Color(0xFFF59E0B)) {
+                            runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
+                        }
+                    }
                 }
             }
         }

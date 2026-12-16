@@ -15,8 +15,8 @@ Terakhir diverifikasi: 2026-12-16 (VPS cloudbaik, JDK 21 lokal) — v0.2.0, targ
 
 | Artefak | Ukuran | SHA-256 |
 |---|---|---|
-| `QuranAnak-0.2.0-debug.apk` | 10.744.083 B | `d495b1e2202b8eca7df6b1d0b21dd57e962bfab087a8b910be490e3bc5eb84c5` |
-| `QuranAnak-0.2.0-release.apk` | 8.033.439 B | `b32188393672436071d92848b716604d4b6db0005bd6bd763413b74eafab9f07` |
+| `QuranAnak-0.2.0-debug.apk` | 10.933.647 B | `ff004812a681b10fb51a5db4cec476288e6da7823668f6f6bd0bc4c16eb8e353` |
+| `QuranAnak-0.2.0-release.apk` | 8.035.323 B | `4cb19f71ed6775195662912d3ad29717702c92d1b69fb7cc885b039b2b6ac182` |
 | `QuranAnak-0.2.0-release.aab` | 7.739.714 B | `43af5be11822dd0d35f6c14679ebe9d0ded48f03ab496ca20d1579e3353418aa` |
 
 - Badging release (aapt 36.0.0): package `id.niumination.qurananak`, versionCode 2,
@@ -40,7 +40,8 @@ Terakhir diverifikasi: 2026-12-16 (VPS cloudbaik, JDK 21 lokal) — v0.2.0, targ
 
 - **Taildrop**: `QuranAnak-0.2.0-release.apk` dan `QuranAnak-0.2.0-debug.apk`
   dikirim 2026-12-16 ke `infinix-gt-30-pro` (Android, aktif di tailnet) via
-  `tailscale file cp`.
+  `tailscale file cp`; dikirim ulang setelah perbaikan pemilihan suara TTS Arab
+  (`TtsHelper`: pilih voice ar-SA/ar-EG, peringatan + tombol pasang data suara Arab).
 - Panduan pasang + checklist: `docs/TESTING-ON-DEVICE.md` dan
   `docs/handoff/03-uji-perangkat/`.
 
