@@ -79,7 +79,7 @@ fun LettersScreen(store: ProgressStore, onOpen: (Int) -> Unit, onBack: () -> Uni
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(if (isKnown) Color(0xFFD9F2E3) else Color.White)
+                        .background(if (isKnown) AdventureSage else Color.White)
                         .clickable { onOpen(idx) }
                         .padding(vertical = 16.dp, horizontal = 4.dp),
                     contentAlignment = Alignment.Center,
@@ -224,10 +224,60 @@ private fun SurahSelector(selected: Int, onPick: (Int) -> Unit) {
 
 @Composable
 private fun CelebrationCard(text: String) {
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFD9F2E3))) {
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = AdventureSage)) {
         Text(
             text, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TealDark,
             modifier = Modifier.fillMaxWidth().padding(18.dp), textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun AdventurePracticeRouteCard(repeatMode: Boolean, ayahNumber: Int, totalAyahs: Int) {
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = AdventureDeep)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (repeatMode) "SEKARANG GILIRANMU" else "MISI 01 · DENGARKAN",
+                        color = Color.White.copy(alpha = 0.72f), fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text("Al-Fatihah · ayat $ayahNumber dari $totalAyahs", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(if (repeatMode) "02 / 03" else "01 / 03", color = AdventureAmber, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Spacer(Modifier.height(11.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                AdventurePracticeStep("Dengar", active = !repeatMode, done = repeatMode)
+                Text("→", color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp)
+                AdventurePracticeStep("Tiru", active = repeatMode, done = false)
+                Text("→", color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp)
+                AdventurePracticeStep("Pahami", active = false, done = false)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdventurePracticeStep(label: String, active: Boolean, done: Boolean) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(when {
+                active -> AdventureAmber
+                done -> Color.White.copy(alpha = 0.18f)
+                else -> Color.White.copy(alpha = 0.08f)
+            })
+            .padding(horizontal = 9.dp, vertical = 6.dp),
+    ) {
+        Text(
+            if (done) "✓ $label" else label,
+            color = if (active) AdventureDeep else Color.White.copy(alpha = 0.92f),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
         )
     }
 }
@@ -280,8 +330,9 @@ fun ListenRepeatScreen(
     ) {
         item { ScreenHeader("Dengar & Tiru", onBack) }
         item { SurahSelector(surahIdx) { surahIdx = it; ayahIdx = 0 } }
+        item { AdventurePracticeRouteCard(repeatMode = repeatMode, ayahNumber = ayah.number, totalAyahs = surah.ayahs.size) }
         item {
-            Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = AdventureSurface)) {
                 Column(Modifier.padding(20.dp)) {
                     Row(Modifier.fillMaxWidth()) {
                         Text("Ayat ${ayah.number} dari ${surah.ayahs.size}", fontSize = 13.sp, color = GraySoft, fontWeight = FontWeight.Bold)
@@ -308,7 +359,7 @@ fun ListenRepeatScreen(
                             fontSize = 12.sp, color = Color(0xFFB91C1C), lineHeight = 17.sp,
                         )
                         Spacer(Modifier.height(6.dp))
-                        BigButton("🔈 Pasang Suara Arab", bg = Color(0xFFF59E0B)) {
+                        BigButton("🔈 Pasang Suara Arab", bg = AdventureAmber) {
                             tts.openTtsSettings(context)
                         }
                     }
@@ -322,7 +373,7 @@ fun ListenRepeatScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { playChunk(idx + 1, chunk) },
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F2F1)),
+                    colors = CardDefaults.cardColors(containerColor = AdventureSage),
                 ) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🔊", fontSize = 18.sp)
@@ -337,13 +388,13 @@ fun ListenRepeatScreen(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.weight(1f)) {
-                    BigButton("Ulangi 3×", bg = Color(0xFF14919B)) {
+                    BigButton("Ulangi 3×", bg = Color(0xFF286F5A)) {
                         val f = ayahFile
                         if (f != null) qari.playRepeating(f, 3) else playAyah()
                     }
                 }
                 Box(Modifier.weight(1f)) {
-                    BigButton("Ulangi 5×", bg = Color(0xFF14919B)) {
+                    BigButton("Ulangi 5×", bg = Color(0xFF286F5A)) {
                         val f = ayahFile
                         if (f != null) qari.playRepeating(f, 5) else playAyah()
                     }
@@ -355,7 +406,7 @@ fun ListenRepeatScreen(
         }
         item {
             if (!repeatMode) {
-                BigButton("🎤 Sekarang Giliranku", bg = Color(0xFFF59E0B)) { repeatMode = true }
+                BigButton("🎤 Sekarang Giliranku", bg = AdventureAmber) { repeatMode = true }
             } else {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = AmberSoft)) {
                     Column(Modifier.padding(18.dp)) {
@@ -400,7 +451,7 @@ fun ListenRepeatScreen(
                                     BigButton("▶️ Putar Rekaman") { recFile?.let { qari.playFile(it) } }
                                 }
                                 Box(Modifier.weight(1f)) {
-                                    BigButton("🎧 Bandingkan", bg = Color(0xFF14919B)) {
+                                    BigButton("🎧 Bandingkan", bg = Color(0xFF286F5A)) {
                                         val f = ayahFile
                                         val r = recFile
                                         if (f != null && r != null) qari.playFile(f) { qari.playFile(r) } else r?.let { qari.playFile(it) }
@@ -498,7 +549,7 @@ fun MemorizeScreen(
             }
         }
         item {
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFD9F2E3))) {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = AdventureSage)) {
                 Column(Modifier.padding(18.dp)) {
                     Text("✅ Ayat yang sudah dikuasai (${mastered.size})", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TealDark)
                     Spacer(Modifier.height(6.dp))
@@ -545,7 +596,7 @@ fun MeaningScreen(store: ProgressStore, onBack: () -> Unit, onProgress: () -> Un
                     Text(ayah.meaningKid, fontSize = 16.sp, color = Ink, lineHeight = 24.sp)
                     Spacer(Modifier.height(10.dp))
                     Box(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFE6F4EA)).padding(12.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AdventureSage).padding(12.dp),
                     ) {
                         Text("🌱 Amalkan: ${ayah.amal}", fontSize = 14.sp, color = TealDark, lineHeight = 20.sp)
                     }
@@ -572,8 +623,8 @@ private fun QuizCard(quizId: String, quizPrompt: String, options: List<String>, 
             val isCorrect = opt == options[correctIndex]
             val isPicked = picked == opt
             val bg = when {
-                alreadyDone && isCorrect -> Color(0xFFD9F2E3)
-                isPicked && isCorrect -> Color(0xFFD9F2E3)
+                alreadyDone && isCorrect -> AdventureSage
+                isPicked && isCorrect -> AdventureSage
                 isPicked -> Color(0xFFFDE8E8)
                 else -> Cream
             }
