@@ -66,6 +66,18 @@ class TtsVoicePolicyTest {
     }
 
     @Test
+    fun allArabicVoicesRequiringNetworkAreNeverPicked() {
+        // Semua voice Arab butuh jaringan → tidak ada yang boleh dipilih (D5).
+        assertEquals(null, pick(listOf("ar-SA", "ar-EG"), net = listOf(true, true)))
+        assertEquals(-1, TtsVoicePolicy.pickIndex(listOf("ar-SA"), listOf(300), listOf(true)))
+        // policy() melaporkan kondisi yang sama supaya pemanggil menampilkan pesan pasang data.
+        assertEquals(
+            TtsVoicePolicy.Result.NONE_WITH_OFFLINE,
+            TtsVoicePolicy.policy(listOf("ar-SA"), listOf(true)),
+        )
+    }
+
+    @Test
     fun policyReportsOfflineAvailability() {
         assertEquals(
             TtsVoicePolicy.Result.OK,

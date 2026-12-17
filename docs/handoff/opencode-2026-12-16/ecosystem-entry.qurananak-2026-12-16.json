@@ -1,0 +1,181 @@
+{
+ "_comment": "Status QuranAnak: remote main tetap v0.2.0; patch TTS v0.2.1 + UI Jejak Petualangan sudah di-commit lokal tetapi belum di-push; varian 02 dipilih. Field unverified menandai klaim yang perlu bukti manusia/perangkat.",
+ "id": "qurananak",
+ "nama": "QuranAnak",
+ "jenis": "android-app",
+ "deskripsi": "Aplikasi belajar & menghafal surah pendek Juz 30 untuk anak — tanpa iklan, tanpa pelacakan",
+ "status": "v0.2.0-main + v0.2.1-tts + UI-Jejak-Petualangan-769de65-lokal; G2-belum",
+ "versi": "0.2.0",
+ "commit": "2e19b9b",
+ "repo": {
+  "url": "https://github.com/Niumination/QuranAnak",
+  "branch": "main",
+  "visibilitas": "PUBLIK (dicek API GitHub 2026-12-16: 200, default main, pushed 2026-12-16T07:16:46Z, tag v0.2.0)"
+ },
+ "paket": {
+  "applicationId": "id.niumination.qurananak",
+  "debugApplicationId": "id.niumination.qurananak.debug",
+  "minSdk": 24,
+  "targetSdk": 36,
+  "catatan_sdk": "Terverifikasi di build.gradle.kts: compileSdk 36, targetSdk 36, minSdk 24 (commit 1a647d2)."
+ },
+ "build": {
+  "apkDebug": {
+   "path": "artifacts/QuranAnak-0.2.0-debug.apk",
+   "bytes": 10933647,
+   "sha256": "ff004812a681b10fb51a5db4cec476288e6da7823668f6f6bd0bc4c16eb8e353",
+   "unverified": false,
+   "sumber": "docs/BUILD-STATUS.md (repo @2e19b9b) — TESTING-ON-DEVICE.md di repo masih SHA lama (20f278…), dikoreksi di patch v0.2.1"
+  },
+  "unitTest": "ContentTest 7/7 lulus",
+  "ci": {
+   "provider": "github-actions",
+   "run": "49742280177",
+   "status": "hijau (3 run terakhir untuk main: 49742280177, 49736817457, 49613031365)",
+   "unverified": false
+  },
+  "apkRelease": {
+   "path": "artifacts/QuranAnak-0.2.0-release.apk",
+   "bytes": 8035323,
+   "sha256": "4cb19f71ed6775195662912d3ad29717702c92d1b69fb7cc885b039b2b6ac182",
+   "unverified": false,
+   "sumber": "docs/BUILD-STATUS.md (repo @2e19b9b)"
+  },
+  "aab": {
+   "path": "artifacts/QuranAnak-0.2.0-release.aab",
+   "bytes": 7739714,
+   "sha256": "43af5be11822dd0d35f6c14679ebe9d0ded48f03ab496ca20d1579e3353418aa",
+   "unverified": false,
+   "sumber": "docs/BUILD-STATUS.md (repo @2e19b9b)"
+  }
+ },
+ "konten": {
+  "surah": 11,
+  "ayat": 55,
+  "daftar": [
+   "Al-Fatihah",
+   "An-Nas",
+   "Al-Falaq",
+   "Al-Ikhlas",
+   "Al-Masad",
+   "An-Nasr",
+   "Al-Kafirun",
+   "Al-Kawthar",
+   "Al-Ma'un",
+   "Quraisy",
+   "Al-Fil"
+  ]
+ },
+ "kesiapan_rilis": {
+  "kode_dan_unit_test": "hijau — BUILD-STATUS 2e19b9b: ContentTest 7/7; CI hijau; patch lokal 867c36a + UI 769de65: testDebugUnitTest 16/16 dan assembleDebug sukses; G2 masih belum.",
+  "uji_perangkat_nyata": "BELUM — checklist: 03-uji-perangkat/",
+  "telaah_guru": "BELUM — formulir: 02-telaah-guru/",
+  "audio_qari": "BELUM ADA (v0.3.0) — kontrak: 01-audio-qari/ ; AUDIO_BASE_URL masih kosong (verifikasi build.gradle.kts)",
+  "signing": "SELESAI di VPS — keystore /root/keys/qurananak/qurananak-release.keystore (PKCS12 RSA 4096, alias qurananak, cert SHA-256 5A:80:90:69:5D:C3:E1:4A:EC:7D:66:F4:7D:85:39:07:CC:E2:EA:D4:64:81:81:0B:0F:B1:0A:41:05:2E:54:92), gitignored; AAB ada di VPS (BUILD-STATUS)",
+  "play_console": "BELUM ada bukti upload ke Play Console — AAB sudah ada di VPS (gitignored), akun Play belum dikonfirmasi",
+  "target_api_play": "BERES — targetSdk 36 terverifikasi di build.gradle.kts (commit 1a647d2)",
+  "lisensi_terjemahan": "PERLU KEPUTUSAN — README repo menyebut 'terjemahan Kemenag RI' (§Kejujuran v0.2 butir 2); keputusan lisensi belum ada",
+  "aset_play": "SELESAI 2026-12-16 — ikon 512x512 + feature graphic 1024x500 (04-rilis-play/assets/); tinggal screenshot dari perangkat",
+  "kebijakan_privasi": "LIVE 2026-12-16 14:47 WIB — https://qurananak-privasi.vercel.app/kebijakan-privasi/ (dpl_HAcZT1uKxgs78nbjsVbAqHDbfVsi READY; memuat bagian 4a TTS perangkat; sha256 live = lokal b4109495…12f78; HTTP 200, tanpa set-cookie)",
+  "tts": "G0 audit selesai; patch TTS v0.2.1/versionCode 3 lokal @ 867c36a; desain UI varian 02 + label surah dinamis diterapkan di commit lokal 769de65; testDebugUnitTest 16/16 dan assembleDebug sukses; branch belum di-push, G2/Play masih belum."
+ },
+ "verifikasi_sesi3_2026_12_16": {
+  "repo_akses": "privat — 404 anonim; tidak bisa diperiksa dari Arena",
+  "privasi_url_hidup": "ya (dicek HTTP 200, isi & kontak benar, tanpa set-cookie)",
+  "penerapan_di_repo": "BELUM TERVERIFIKASI — butuh bukti: lihat opencode/STATUS-2026-12-16-sesi3.md §3",
+  "catatan_tts": "opencode 2e19b9b: TtsHelper pilih voice Arab (ar-SA→ar-EG→lain), rate 0.78; label 'Sumber suara: TTS perangkat'; tombol 'Pasang Suara Arab' di Dengar & Tiru + Dasbor Ortu; APK release+debug via Taildrop ke infinix-gt-30-pro; SHA-256 release 4cb19f71…6ac182 (terpotong — minta penuh)"
+ },
+ "handoff_opencode": "opencode/HANDOFF-OPENCODE.md + opencode/PROMPT-OPENCODE.md + opencode/verify.sh (teruji 2 kondisi)",
+ "registry": {
+  "commit_terakhir": "524b6da",
+  "diperbarui_ke": "0.2.0",
+  "unverified": true
+ },
+ "dokumen_paket": "00-MULAI-DI-SINI.md + folder 01..07 + opencode/ + artifacts/; ZIP: 00-paket-lanjutan-qurananak-v0.2.0.zip",
+ "terakhir_diperiksa": "2026-12-16 (pilihan UI varian 02 + label surah dinamis; testDebugUnitTest 16/16 dan assembleDebug sukses)",
+ "rencana_pengembangan": "06-rencana-pengembangan/ (G0 audit → G1 v0.2.1 TTS → G2 uji HP+screenshot → G3 Play v0.2.1 → G4 audio qari v0.3.0 → G5 pasca-rilis)",
+ "handoff_opencode_g0g1": "opencode/PROMPT-OPENCODE-G0-G1.md",
+ "verifikasi_sesi4_2026_12_16": {
+  "privasi_tts_live": "ya — bagian '4a. Layanan text-to-speech (TTS) perangkat' tayang, byte-identik dengan file lokal",
+  "vercel_cara": "konektor create_deployment gagal saat files+project_settings; berhasil dengan deployment_id (redeploy) lalu deployment_id+files (bypass bug projectSettings)",
+  "referensi_g1": "06-rencana-pengembangan/referensi-g1/ (TtsHelper.kt, TtsVoiceSelectionTest.kt, AndroidManifest-snippet.xml) + G0-AUDIT-TTS-template.md",
+  "release_script": "release-v0.2.0.sh kini versi-agnostik: VERSION_NAME=0.2.1 VERSION_CODE=3 bash ...",
+  "repo": "masih 404 anonim (privat) — penerapan di repo belum terverifikasi dari Arena"
+ },
+ "verifikasi_sesi6_2026_12_16": {
+  "repo": "PUBLIK — clone penuh OK (91 file, main @2e19b9b, tag v0.2.0); /home/user/qa-upstream",
+  "audit_kode": "06-rencana-pengembangan/G0-AUDIT-TTS-HASIL.md — tabel D1–D13 terisi dengan bukti file:baris",
+  "d1_queries": "BUG TERKONFIRMASI — app/src/main/AndroidManifest.xml (30 baris, 2e19b9b) tidak punya <queries>/TTS_SERVICE",
+  "temuan_tambahan": "README targetSdk 34 (basi → 36); TESTING-ON-DEVICE sha debug lama vs BUILD-STATUS; privacy-site di docs/handoff tanpa §4a TTS (sha 4c3325… vs live b4109495…12f78); allowBackup=true untuk data anak; scripts/release-v0.2.0.sh di repo = versi hardcoded (bukan yang env-overridable)",
+  "bukti_build": "BUILD-STATUS 2e19b9b: BUILD SUCCESSFUL, ContentTest 7/7, APK/AAB sha penuh (lihat field build); CI hijau 49742280177; badging release: package id.niumination.qurananak, versionCode 2, targetSdk 36, izin RECORD_AUDIO+INTERNET(+ACCESS_NETWORK_STATE merged)",
+  "keamanan": "tidak ada keystore/key.properties di tree maupun riwayat (grep + git log -p --all bersih)",
+  "formulir_telaah": "docs/handoff/02-telaah-guru/04-formulir-telaah-terisi.xlsx — 55/55 teks Arab + 55/55 terjemahan terisi (manusia tetap perlu menandatangani)",
+  "verify_sh": "23 PASS · 4 WARN · 0 FAIL pada clone (warn: key.properties & artifacts tidak ada — normal)",
+  "patch_v0.2.1": {
+   "lokasi": "06-rencana-pengembangan/patch-v0.2.1/ (apply-v0.2.1.patch + files/ + git-format-patch 0001-*.patch); klon lokal Arena /home/user/qa-upstream, branch v0.2.1-tts @ 867c36a (tree bersih); belum di-push.",
+   "isi": "AndroidManifest + <queries> + allowBackup=false; TtsHelper.kt ditulis ulang (state machine, antrean onInit, UtteranceProgressListener, refresh(), shutdown selalu, tanpa fallback diam-diam, networkOnly, openTtsSettings); TtsVoicePolicy.kt baru (logika murni); QuranAnakApp.kt (observer ON_RESUME → refresh, listener, dialog error); LearningScreens.kt (pesan online-only + openTtsSettings); build.gradle.kts versionCode 3 / versionName 0.2.1; TtsVoicePolicyTest.kt 9 test; README targetSdk 36; release script env-overridable; privacy-site disamakan dengan live; TESTING-ON-DEVICE sha dikoreksi",
+   "verifikasi_sandbox": "compileDebugKotlin SUKSES; compileReleaseKotlin+JavaWithJavac+dex SUCCESS; testDebugUnitTest BUILD SUCCESSFUL 48s — 16/16 lulus (ContentTest 7 + TtsVoicePolicyTest 9); assembleDebug BUILD SUCCESSFUL 27s → APK debug v0.2.1-debug (versionCode 3) 10.749.026 B sha256 f77464c6…6cb2f; assembleRelease BUILD SUCCESSFUL 1m09s → app-release-unsigned.apk 8.037.879 B sha256 1e86ecf85dd9dc73ee6974f3c8b8c0842c567c1f380adac77cdac94db8af90e8 (UNSIGNED — tanpa keystore); aapt2 release APK: package id.niumination.qurananak versionCode 3 versionName 0.2.1 targetSdk 36 minSdk 24; izin RECORD_AUDIO+INTERNET+ACCESS_NETWORK_STATE; <queries> TTS_SERVICE ADA; allowBackup=false; apksigner: DOES NOT VERIFY (unsigned, memang)",
+   "belum": "push ke GitHub (opencode/VPS — panduan: opencode/LANGKAH-PUSH-v0.2.1.md), bundleRelease/AAB + signing di VPS (scripts/release-v0.2.0.sh), uji HP G2 (template: 03-uji-perangkat/02-template-bukti-laporan-v0.2.1.md), upload Play",
+   "artefak_uji": "artifacts/QuranAnak-0.2.1-debug-sandbox.apk (10.749.026 B, sha256 f77464c6…6cb2f) — untuk G2; artifacts/QuranAnak-0.2.1-release-UNSIGNED-sandbox.apk (8.037.879 B, sha256 1e86ecf8…f90e8) — UNSIGNED, jangan diunggah ke Play",
+   "commit_lokal": "qa-upstream branch v0.2.1-tts @ 867c36a (lokal, belum di-push); juga 0001-fix-tts-v0.2.1-*.patch (git am) + apply-v0.2.1.patch (git apply, sudah diuji --check OK pada clone segar 2e19b9b)"
+  },
+  "masih_tidak_bisa_dari_arena": [
+   "rekaman qari berlisensi + hosting + AUDIO_BASE_URL (v0.3.0)",
+   "tanda tangan guru/ustaz atas formulir telaah",
+   "uji runtime di perangkat nyata (infinix-gt-30-pro) — belum terverifikasi",
+   "upload Play Console (butuh akun + keystore VPS)"
+  ],
+  "belum": "Push ke GitHub/PR + CI; bundleRelease/AAB dan signing di VPS; uji HP G2 (template 03-uji-perangkat/02-template-bukti-laporan-v0.2.1.md); upload Play Console; qari berlisensi; telaah guru/ustaz.",
+  "status_remote": "GitHub remote masih hanya branch main @ 2e19b9b; commit 867c36a baru lokal di clone Arena."
+ },
+ "patch_v0.2.1_lokal": {
+  "branch": "v0.2.1-tts",
+  "commit": "867c36a",
+  "patch_format": "06-rencana-pengembangan/patch-v0.2.1/0001-fix-tts-v0.2.1-queries-TTS_SERVICE-TtsHelper-v2-stat.patch",
+  "test": "testDebugUnitTest 16/16 lulus; assembleDebug sukses; assembleRelease sukses dan unsigned",
+  "apk_debug": {
+   "path": "artifacts/QuranAnak-0.2.1-debug-sandbox.apk",
+   "bytes": 10749026,
+   "sha256": "f77464c69923b4c0f61a3f42a057813cf882d7ffd0337bd003f978bf5e86cb2f"
+  },
+  "apk_release_unsigned": {
+   "path": "artifacts/QuranAnak-0.2.1-release-UNSIGNED-sandbox.apk",
+   "bytes": 8037879,
+   "sha256": "1e86ecf85dd9dc73ee6974f3c8b8c0842c567c1f380adac77cdac94db8af90e8",
+   "warning": "unsigned — jangan unggah ke Play; sign ulang di VPS"
+  }
+ },
+ "prototipe_frontend": {
+  "lokasi": "07-prototipe-frontend/index.html",
+  "panduan": "07-prototipe-frontend/README.md",
+  "varian": [
+   "Sahabat Qurani",
+   "Jejak Petualangan",
+   "Ruang Tenang"
+  ],
+  "alur": [
+   "Beranda",
+   "Peta",
+   "Dengar & Tiru",
+   "Area Orang Tua (gerbang 7+5)"
+  ],
+  "status": "Varian 02 — Jejak Petualangan DIPILIH user dan diterapkan pada Compose; index.html tetap menampilkan tiga varian dengan pilihan 02 aktif.",
+  "uji": "Chromium: ketiga varian, navigasi, dialog TTS, gerbang orang tua, pemilih varian, viewport 390px tanpa overflow horizontal, tanpa JS error",
+  "teknologi": "HTML/CSS/JS inline, tanpa CDN; prototipe visual, data contoh saja",
+  "implementasi_compose": {
+   "branch": "v0.2.1-ui-jejak",
+   "commit": "769de65",
+   "parent": "867c36a (v0.2.1-tts)",
+   "lokasi_patch": "06-rencana-pengembangan/patch-v0.2.1-ui-jejak/",
+   "hasil_test": "testDebugUnitTest + assembleDebug BUILD SUCCESSFUL in 2m 11s; ContentTest 7/7 + TtsVoicePolicyTest 9/9 = 16/16",
+   "hasil_build": "assembleDebug BUILD SUCCESSFUL pada build final; APK debug versi label surah dinamis selesai dibuat",
+   "apk_debug": {
+    "path": "artifacts/QuranAnak-0.2.1-ui-jejak-debug-sandbox.apk",
+    "bytes": 11008643,
+    "sha256": "49577bbb37b32a53ec6e5325b82460149cd13a92ca5e458f1b14e990e21f017c"
+   },
+   "badging": "package id.niumination.qurananak.debug; versionCode 3; versionName 0.2.1-debug; targetSdk 36; TTS_SERVICE query ada; allowBackup=false",
+   "catatan": "APK debug belum diuji runtime di HP; release/AAB bertanda tangan harus dibangun ulang di VPS; commit belum di-push"
+  }
+ }
+}

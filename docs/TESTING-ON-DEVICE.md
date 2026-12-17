@@ -1,9 +1,8 @@
 # Uji di Perangkat Android
 
-Panduan singkat memasang build debug QuranAnak v0.2.0 di HP Android sungguhan lalu menjalankan checklist uji runtime.
+Panduan singkat memasang build debug QuranAnak v0.2.1 di HP Android sungguhan lalu menjalankan checklist uji runtime.
 
-APK uji: `artifacts/QuranAnak-0.2.0-debug.apk` (build 2e19b9b, terbaru)
-(SHA-256 `ff004812a681b10fb51a5db4cec476288e6da7823668f6f6bd0bc4c16eb8e353`, package `id.niumination.qurananak.debug`)
+APK uji: `artifacts/QuranAnak-0.2.1-debug.apk` (versionName 0.2.1, versionCode 3, package `id.niumination.qurananak.debug`)
 
 Perangkat di tailnet ini: **infinix-gt-30-pro** (Android).
 
@@ -12,7 +11,7 @@ Perangkat di tailnet ini: **infinix-gt-30-pro** (Android).
 Dari VPS, lewat Taildrop:
 
 ```bash
-tailscale file cp artifacts/QuranAnak-0.2.0-debug.apk infinix-gt-30-pro:
+tailscale file cp artifacts/QuranAnak-0.2.1-debug.apk infinix-gt-30-pro:
 ```
 
 Di HP:
@@ -35,7 +34,7 @@ Alternatif bila tersambung USB ke VPS (USB debugging aktif di HP):
 
 ```bash
 adb devices
-adb install -r artifacts/QuranAnak-0.2.0-debug.apk
+adb install -r artifacts/QuranAnak-0.2.1-debug.apk
 ```
 
 `-r` memasang ulang di atas versi lama tanpa menghapus data.
@@ -50,7 +49,7 @@ Panduan lengkap: **`docs/handoff/03-uji-perangkat/03-perintah-adb-dan-logcat.md`
 
 ```bash
 adb devices
-adb install -r artifacts/QuranAnak-0.2.0-debug.apk
+adb install -r artifacts/QuranAnak-0.2.1-debug.apk
 adb shell monkey -p id.niumination.qurananak.debug -c android.intent.category.LAUNCHER 1
 adb logcat -c                        # bersihkan log sebelum reproduksi
 adb logcat | grep -iE "qurananak|AndroidRuntime|FATAL"

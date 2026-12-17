@@ -233,7 +233,7 @@ private fun CelebrationCard(text: String) {
 }
 
 @Composable
-private fun AdventurePracticeRouteCard(repeatMode: Boolean, ayahNumber: Int, totalAyahs: Int) {
+private fun AdventurePracticeRouteCard(surahName: String, repeatMode: Boolean, ayahNumber: Int, totalAyahs: Int) {
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = AdventureDeep)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -244,7 +244,7 @@ private fun AdventurePracticeRouteCard(repeatMode: Boolean, ayahNumber: Int, tot
                         fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp,
                     )
                     Spacer(Modifier.height(4.dp))
-                    Text("Al-Fatihah · ayat $ayahNumber dari $totalAyahs", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("$surahName · ayat $ayahNumber dari $totalAyahs", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(if (repeatMode) "02 / 03" else "01 / 03", color = AdventureAmber, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -330,7 +330,7 @@ fun ListenRepeatScreen(
     ) {
         item { ScreenHeader("Dengar & Tiru", onBack) }
         item { SurahSelector(surahIdx) { surahIdx = it; ayahIdx = 0 } }
-        item { AdventurePracticeRouteCard(repeatMode = repeatMode, ayahNumber = ayah.number, totalAyahs = surah.ayahs.size) }
+        item { AdventurePracticeRouteCard(surahName = surah.nameLatin, repeatMode = repeatMode, ayahNumber = ayah.number, totalAyahs = surah.ayahs.size) }
         item {
             Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = AdventureSurface)) {
                 Column(Modifier.padding(20.dp)) {
@@ -390,13 +390,13 @@ fun ListenRepeatScreen(
                 Box(Modifier.weight(1f)) {
                     BigButton("Ulangi 3×", bg = Color(0xFF286F5A)) {
                         val f = ayahFile
-                        if (f != null) qari.playRepeating(f, 3) else playAyah()
+                        if (f != null) qari.playRepeating(f, 3) else tts.speakArabicRepeated(ayah.text, 3)
                     }
                 }
                 Box(Modifier.weight(1f)) {
                     BigButton("Ulangi 5×", bg = Color(0xFF286F5A)) {
                         val f = ayahFile
-                        if (f != null) qari.playRepeating(f, 5) else playAyah()
+                        if (f != null) qari.playRepeating(f, 5) else tts.speakArabicRepeated(ayah.text, 5)
                     }
                 }
                 Box(Modifier.weight(1f)) {
@@ -454,7 +454,14 @@ fun ListenRepeatScreen(
                                     BigButton("🎧 Bandingkan", bg = Color(0xFF286F5A)) {
                                         val f = ayahFile
                                         val r = recFile
-                                        if (f != null && r != null) qari.playFile(f) { qari.playFile(r) } else r?.let { qari.playFile(it) }
+                                        if (r == null) {
+                                            if (f != null) qari.playFile(f)
+                                        } else if (f != null) {
+                                            qari.playFile(f) { qari.playFile(r) }
+                                        } else {
+                                            // Rekaman qari belum ada → tetap putar rekaman anak.
+                                            qari.playFile(r)
+                                        }
                                     }
                                 }
                             }

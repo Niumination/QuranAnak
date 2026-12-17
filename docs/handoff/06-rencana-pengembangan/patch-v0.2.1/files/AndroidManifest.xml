@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Rekaman suara anak bersifat lokal dan hanya aktif setelah izin runtime
+         dari orang tua. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Internet hanya dipakai untuk MENGUNDUH audio qari berlisensi bila
+         AUDIO_BASE_URL dikonfigurasi (BuildConfig). Tidak ada data anak yang
+         dikirim ke mana pun: tidak ada akun, analitik, atau iklan. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- D1/D2 (Android 11+, targetSdk 36): tanpa <queries> ini aplikasi TIDAK bisa
+         me-bind ke layanan TTS perangkat (TextToSpeech.OnInitListener tidak pernah
+         dipanggil / suara Arab tidak pernah terdeteksi). Sengaja memakai <intent>
+         (bukan nama package) agar semua mesin TTS ditemukan — Google, Samsung, Xiaomi, dsb. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <!-- allowBackup=false: rekaman suara anak (filesDir/recordings) dan progres TIDAK boleh
+         ikut auto-backup Google — kebijakan privasi menjanjikan data tetap di perangkat. -->
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="QuranAnak"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.QuranAnak">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

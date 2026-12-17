@@ -15,7 +15,7 @@ dokumen berbeda, dokumen itu yang benar.
 - Status build: [`docs/BUILD-STATUS.md`](docs/BUILD-STATUS.md)
 
 - Package: `id.niumination.qurananak` · Kotlin + Jetpack Compose · minSdk 24 · targetSdk 36
-- v0.2.0 (code 2): tanpa iklan, tanpa akun, progres lokal (Room + SharedPreferences).
+- v0.2.1 (code 3): tanpa iklan, tanpa akun, progres lokal (Room + SharedPreferences).
   Internet hanya untuk mengunduh audio qari bila `AUDIO_BASE_URL` diisi; tanpa itu
   aplikasi berjalan offline dengan TTS perangkat.
 - Konten v0.2: 28 huruf, 10 kata, **Al-Fatihah + 10 surah Juz 30** (An-Nas → Al-Fil,
@@ -41,7 +41,7 @@ dokumen berbeda, dokumen itu yang benar.
 ```sh
 # VPS ini (JDK 21 + SDK di /opt/android-sdk, local.properties sudah menunjuk ke sana)
 ./gradlew testDebugUnitTest assembleDebug
-cp app/build/outputs/apk/debug/app-debug.apk artifacts/QuranAnak-0.2.0-debug.apk
+cp app/build/outputs/apk/debug/app-debug.apk artifacts/QuranAnak-0.2.1-debug.apk
 ```
 
 CI: `.github/workflows/android.yml` menjalankan unit test + `assembleDebug`

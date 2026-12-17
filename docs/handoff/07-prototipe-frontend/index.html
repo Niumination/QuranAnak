@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="id" data-variant="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f1">
+<title>QuranAnak — eksplorasi desain v0.2.1</title>
+<style>
+  :root {
+    --ink: #19332e;
+    --muted: #65766f;
+    --paper: #f7f6f1;
+    --line: #e4e8e1;
+    --green: #0f766e;
+    --gold: #e9a43a;
+    --white: #ffffff;
+    --shadow: 0 20px 60px rgba(25, 51, 46, .10);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 80% -10%, rgba(230, 220, 180, .42), transparent 34rem),
+      var(--paper);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; }
+  button:focus-visible { outline: 3px solid #e8a43b; outline-offset: 3px; }
+  .studio { width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 56px; }
+  .masthead { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 2px 38px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.03em; }
+  .brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 14px; color: white; background: #175e54; box-shadow: 0 6px 14px rgba(23,94,84,.18); }
+  .brand-mark svg { width: 23px; height: 23px; }
+  .brand-text small { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: .15em; color: #77847c; }
+  .mast-meta { display: flex; align-items: center; gap: 8px; }
+  .tag { border: 1px solid #dfe5dc; border-radius: 999px; padding: 7px 11px; background: rgba(255,255,255,.65); color: #65766f; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+  .tag.dark { color: #fff; border-color: #143e37; background: #143e37; }
+  .intro { display: grid; grid-template-columns: 1fr auto; gap: 26px; align-items: end; margin-bottom: 24px; }
+  .eyebrow { margin: 0 0 9px; color: #528078; font-size: 11px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+  h1 { max-width: 730px; margin: 0; font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-size: clamp(34px, 5.4vw, 59px); line-height: 1.02; letter-spacing: -.055em; font-weight: 600; }
+  .intro p { max-width: 650px; margin: 14px 0 0; color: #64756e; font-size: 15px; line-height: 1.65; }
+  .prototype-stamp { display: grid; gap: 7px; justify-items: end; align-self: end; }
+  .prototype-stamp strong { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .prototype-stamp span { color: #79877e; font-size: 12px; }
+  .section-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 30px 0 13px; }
+  .section-label h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .11em; }
+  .section-label span { color: #7b8981; font-size: 12px; }
+  .variant-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .variant-option {
+    display: block; width: 100%; padding: 12px; text-align: left; color: inherit; cursor: pointer;
+    border: 1px solid #e1e6df; border-radius: 20px; background: rgba(255,255,255,.78);
+    box-shadow: 0 4px 12px rgba(30,55,45,.025); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .variant-option:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(30,55,45,.08); }
+  .variant-option[aria-pressed="true"] { border-color: #206d60; box-shadow: 0 0 0 2px #206d60, 0 12px 25px rgba(30,55,45,.08); }
+  .choice-head { display: flex; justify-content: space-between; align-items: center; margin: 0 1px 10px; }
+  .choice-number { color: #6c7b74; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+  .choice-state { min-height: 20px; padding: 4px 8px; border-radius: 99px; color: transparent; background: transparent; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .variant-option[aria-pressed="true"] .choice-state { color: #14594e; background: #e0f1e8; }
+  .mini-screen { display: block; height: 113px; overflow: hidden; position: relative; border-radius: 13px; padding: 10px; }
+  .mini-bar { display: flex; height: 7px; justify-content: space-between; margin-bottom: 9px; }
+  .mini-bar i { display: block; width: 40px; height: 5px; border-radius: 9px; background: rgba(31,62,54,.24); }
+  .mini-bar i:last-child { width: 20px; }
+  .mini-title { display: block; width: 64%; height: 8px; margin: 0 0 6px; border-radius: 9px; background: rgba(25,53,46,.78); }
+  .mini-copy { display: block; width: 43%; height: 5px; border-radius: 9px; background: rgba(25,53,46,.28); }
+  .mini-hero { display: block; height: 45px; margin: 9px 0 7px; padding: 7px 9px; border-radius: 9px; }
+  .mini-hero b { display: block; width: 54%; height: 6px; border-radius: 9px; background: rgba(255,255,255,.95); }
+  .mini-hero span { display: block; width: 73%; height: 4px; margin-top: 5px; border-radius: 9px; background: rgba(255,255,255,.62); }
+  .mini-row { display: flex; gap: 6px; }
+  .mini-tile { flex: 1; height: 24px; border-radius: 7px; }
+  .mini-a { background: #fff5e4; }
+  .mini-a .mini-hero { background: linear-gradient(105deg, #14685f, #238b7a); }
+  .mini-a .mini-tile:first-child { background: #dff1e8; }
+  .mini-a .mini-tile:last-child { background: #ffe7b9; }
+  .mini-b { background: #eef5ec; }
+  .mini-b .mini-hero { height: 39px; background: #143f37; }
+  .mini-b .mini-tile { height: 31px; background: #d8e8d2; }
+  .mini-b .mini-tile:first-child { background: #f4dba1; }
+  .mini-c { background: #f3f0e8; }
+  .mini-c .mini-title { width: 76%; height: 8px; background: #425e4e; }
+  .mini-c .mini-hero { height: 50px; background: #fffefa; border: 1px solid #e8e2d3; }
+  .mini-c .mini-hero b { width: 66%; background: #849687; }
+  .mini-c .mini-hero span { width: 80%; background: #d9c9a6; }
+  .mini-c .mini-tile { background: #e6ebe3; }
+  .option-copy { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; padding: 11px 2px 1px; }
+  .option-title { display: block; margin: 0; font-family: ui-serif, Georgia, serif; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+  .option-sub { display: block; margin: 4px 0 0; color: #718078; font-size: 11px; line-height: 1.45; }
+  .palette-dots { display: flex; flex-shrink: 0; gap: 4px; margin-top: 3px; }
+  .palette-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
+  .workbench { display: grid; grid-template-columns: minmax(360px, 1.05fr) minmax(300px, .82fr); gap: clamp(28px, 6vw, 78px); align-items: start; margin-top: 22px; padding: 26px clamp(16px, 4vw, 46px) 28px; border: 1px solid #e4e9e1; border-radius: 26px; background: rgba(255,255,255,.65); box-shadow: var(--shadow); }
+  .preview-column { min-width: 0; }
+  .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto 16px; max-width: 420px; }
+  .preview-toolbar strong { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .preview-toolbar span { color: #75837b; font-size: 11px; }
+  .view-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 auto 14px; max-width: 420px; }
+  .view-tab { padding: 7px 10px; border: 1px solid #e1e7df; border-radius: 99px; color: #61736b; background: #fff; cursor: pointer; font-size: 11px; font-weight: 750; }
+  .view-tab[aria-pressed="true"] { color: white; border-color: #225e53; background: #225e53; }
+  .device-stage { display: flex; justify-content: center; padding: 5px 0 8px; background: radial-gradient(ellipse at center, rgba(213,220,199,.38), transparent 66%); }
+  .phone-shell { width: min(100%, 402px); padding: 8px; border: 1px solid rgba(255,255,255,.48); border-radius: 43px; background: #1d2724; box-shadow: 0 28px 60px rgba(21,40,35,.23), inset 0 0 0 1px rgba(255,255,255,.12); }
+  .phone-ui { height: 780px; position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 35px; background: var(--screen-bg); color: var(--screen-ink); transition: background .2s ease; }
+  .phone-status { height: 26px; flex: 0 0 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 22px; font-size: 10px; font-weight: 850; letter-spacing: .02em; }
+  .status-icons { color: currentColor; font-size: 10px; letter-spacing: 2px; }
+  .app-header { height: 55px; flex: 0 0 55px; display: flex; align-items: center; gap: 9px; padding: 0 16px; border-bottom: 1px solid var(--screen-line); background: var(--screen-bg); }
+  .app-logo { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 12px; color: white; background: var(--screen-primary); font-size: 17px; font-weight: 800; }
+  .app-name { line-height: 1.15; }
+  .app-name b { display: block; font-size: 13px; letter-spacing: -.02em; }
+  .app-name small { display: block; margin-top: 3px; color: var(--screen-muted); font-size: 9px; }
+  .app-header-spacer { flex: 1; }
+  .parent-shortcut { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--screen-line); border-radius: 50%; color: var(--screen-primary); background: var(--screen-card); cursor: pointer; }
+  .app-view { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 13px 15px 24px; scrollbar-width: none; }
+  .app-view::-webkit-scrollbar { display: none; }
+  .app-nav { min-height: 64px; flex: 0 0 64px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; padding: 7px 10px 5px; border-top: 1px solid var(--screen-line); background: var(--screen-nav); }
+  .nav-item { display: grid; justify-items: center; align-content: center; gap: 3px; border: 0; border-radius: 13px; color: var(--screen-muted); background: transparent; cursor: pointer; font-size: 9px; font-weight: 750; }
+  .nav-item .nav-icon { display: grid; width: 19px; height: 19px; place-items: center; font-size: 16px; line-height: 1; }
+  .nav-item .nav-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item[aria-current="page"] { color: var(--screen-primary); background: var(--screen-active); }
+  .home-indicator { width: 95px; height: 4px; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); border-radius: 5px; background: rgba(30,45,40,.42); }
+  [data-variant="1"] .phone-ui { --screen-bg: #fff8eb; --screen-card: #fffefa; --screen-ink: #1c3d37; --screen-muted: #74837b; --screen-primary: #126d62; --screen-accent: #eeaa44; --screen-line: #eee8d8; --screen-nav: #fffdf7; --screen-active: #e0f0e8; --screen-soft: #e8f4ee; --screen-tint: #ffe9c4; --screen-danger: #a94a3e; }
+  [data-variant="2"] .phone-ui { --screen-bg: #f0f5ee; --screen-card: #fffefa; --screen-ink: #1d3932; --screen-muted: #6c8075; --screen-primary: #155c4c; --screen-accent: #e9a545; --screen-line: #dfe8dd; --screen-nav: #fbfcf7; --screen-active: #dcebe1; --screen-soft: #e2eee0; --screen-tint: #f7e7be; --screen-danger: #a34d3c; }
+  [data-variant="3"] .phone-ui { --screen-bg: #f4f2ea; --screen-card: #fffefa; --screen-ink: #29392f; --screen-muted: #7a8175; --screen-primary: #3f624d; --screen-accent: #b28b4e; --screen-line: #e5e1d5; --screen-nav: #fbfaf5; --screen-active: #e3e9df; --screen-soft: #e9eee6; --screen-tint: #f1e7d3; --screen-danger: #9f5147; }
+  [data-variant="3"] .app-name b, [data-variant="3"] .page-title, [data-variant="3"] .editorial-title { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; }
+  [data-variant="2"] .app-logo { border-radius: 11px 11px 17px 11px; }
+
+  .tiny-label { color: var(--screen-muted); font-size: 9px; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+  .muted { color: var(--screen-muted); }
+  .home-title { margin: 7px 0 5px; color: var(--screen-ink); font-size: 21px; font-weight: 850; line-height: 1.15; letter-spacing: -.045em; }
+  .home-subtitle { margin: 0; color: var(--screen-muted); font-size: 11px; line-height: 1.55; }
+  .welcome-card { position: relative; overflow: hidden; min-height: 174px; padding: 18px; border-radius: 23px; color: white; background: linear-gradient(125deg, #145f57, #168b78); }
+  .welcome-card:after { content: ""; position: absolute; width: 138px; height: 138px; top: -48px; right: -28px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; box-shadow: 0 0 0 16px rgba(255,255,255,.045), 0 0 0 32px rgba(255,255,255,.035); }
+  .welcome-card .tiny-label { color: rgba(255,255,255,.73); }
+  .welcome-card h2 { position: relative; z-index: 1; max-width: 245px; margin: 9px 0 6px; font-size: 22px; line-height: 1.1; letter-spacing: -.045em; }
+  .welcome-card p { position: relative; z-index: 1; max-width: 238px; margin: 0; color: rgba(255,255,255,.84); font-size: 11px; line-height: 1.5; }
+  .welcome-flower { position: absolute; right: 16px; top: 63px; z-index: 1; display: grid; width: 55px; height: 55px; place-items: center; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; background: rgba(255,255,255,.14); font-size: 28px; }
+  .stat-pills { position: relative; z-index: 1; display: flex; gap: 6px; margin-top: 13px; }
+  .stat-pills span { padding: 6px 9px; border: 1px solid rgba(255,255,255,.18); border-radius: 99px; color: #fff; background: rgba(255,255,255,.12); font-size: 9px; font-weight: 800; }
+  .mission-card { margin-top: 11px; padding: 14px; border: 1px solid var(--screen-line); border-radius: 19px; background: var(--screen-card); }
+  .mission-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mission-top .tiny-label { color: var(--screen-primary); }
+  .mission-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 11px; background: var(--screen-tint); font-size: 17px; }
+  .mission-card h3 { margin: 8px 0 3px; font-size: 14px; letter-spacing: -.02em; }
+  .mission-card p { margin: 0; color: var(--screen-muted); font-size: 10px; line-height: 1.5; }
+  .progress-line { height: 6px; overflow: hidden; margin: 11px 0 8px; border-radius: 9px; background: var(--screen-soft); }
+  .progress-line i { display: block; width: 32%; height: 100%; border-radius: inherit; background: var(--screen-primary); }
+  .mission-bottom { display: flex; align-items: center; justify-content: space-between; color: var(--screen-muted); font-size: 9px; }
+  .text-link { border: 0; padding: 0; color: var(--screen-primary); background: transparent; cursor: pointer; font-weight: 850; }
+  .phone-section-head { display: flex; align-items: end; justify-content: space-between; gap: 8px; margin: 17px 1px 9px; }
+  .phone-section-head strong { font-size: 13px; letter-spacing: -.02em; }
+  .phone-section-head span { color: var(--screen-muted); font-size: 9px; }
+  .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .module-card { min-height: 86px; padding: 11px; border: 1px solid var(--screen-line); border-radius: 17px; color: var(--screen-ink); background: var(--screen-card); cursor: pointer; text-align: left; }
+  .module-card .module-icon { display: block; width: 29px; height: 29px; margin-bottom: 7px; border-radius: 10px; background: var(--module-bg, var(--screen-soft)); text-align: center; line-height: 29px; font-size: 16px; }
+  .module-card b { display: block; font-size: 11px; }
+  .module-card small { display: block; margin-top: 3px; color: var(--screen-muted); font-size: 9px; }
+  .continue-card { display: flex; width: 100%; align-items: center; gap: 11px; margin-top: 9px; padding: 11px; border: 0; border-radius: 17px; color: var(--screen-ink); background: var(--screen-soft); cursor: pointer; font: inherit; text-align: left; }
+  .continue-icon { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 14px; color: var(--screen-primary); background: var(--screen-card); font-size: 21px; }
+  .continue-copy { flex: 1; min-width: 0; }
+  .continue-copy b { display: block; font-size: 11px; }
+  .continue-copy small { display: block; margin-top: 3px; color: var(--screen-muted); font-size: 9px; }
+  .round-arrow { width: 27px; height: 27px; border: 0; border-radius: 50%; color: white; background: var(--screen-primary); cursor: pointer; }
+  .home-note { margin: 13px 2px 2px; text-align: center; color: var(--screen-muted); font-size: 9px; }
+
+  .level-card { position: relative; overflow: hidden; padding: 16px; border-radius: 22px; color: #f7f9ec; background: #174d40; }
+  .level-card:after { content: ""; position: absolute; right: -23px; top: -31px; width: 105px; height: 105px; border-radius: 50%; background: rgba(212,232,174,.08); box-shadow: 0 0 0 14px rgba(212,232,174,.045); }
+  .level-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+  .level-pill { padding: 5px 8px; border: 1px solid rgba(255,255,255,.2); border-radius: 99px; background: rgba(255,255,255,.1); font-size: 9px; font-weight: 850; }
+  .level-stars { color: #f5d680; font-size: 10px; font-weight: 850; }
+  .level-card h2 { position: relative; z-index: 1; margin: 14px 0 4px; font-size: 19px; letter-spacing: -.035em; }
+  .level-card p { position: relative; z-index: 1; margin: 0; color: rgba(245,249,236,.72); font-size: 10px; }
+  .level-card .progress-line { position: relative; z-index: 1; height: 7px; margin: 13px 0 6px; background: rgba(255,255,255,.15); }
+  .level-card .progress-line i { width: 38%; background: #f1c66c; }
+  .journey-map { position: relative; margin-top: 11px; padding: 14px 14px 12px; border: 1px solid var(--screen-line); border-radius: 21px; background: var(--screen-card); }
+  .journey-map h3 { margin: 0 0 2px; font-size: 13px; }
+  .journey-map > p { margin: 0; color: var(--screen-muted); font-size: 9px; }
+  .route { position: relative; display: grid; grid-template-columns: 1fr 40px 1fr; align-items: center; min-height: 87px; margin: 9px 4px 0; }
+  .route-track { position: absolute; z-index: 0; top: 43px; left: 17%; right: 17%; border-top: 3px dashed #c6d7c2; }
+  .route-node { position: relative; z-index: 1; display: grid; justify-items: center; gap: 5px; color: var(--screen-muted); font-size: 8px; font-weight: 800; }
+  .route-node:nth-of-type(2) { grid-column: 1; }
+  .route-node:nth-of-type(3) { grid-column: 2; transform: translateY(-16px); }
+  .route-node:nth-of-type(4) { grid-column: 3; }
+  .route-dot { width: 31px; height: 31px; display: grid; place-items: center; border: 3px solid #d8e4d4; border-radius: 50%; color: var(--screen-primary); background: #f4f7ef; font-size: 13px; }
+  .route-node.done .route-dot { color: white; border-color: var(--screen-primary); background: var(--screen-primary); }
+  .route-node.current .route-dot { color: #294331; border-color: #ebbf60; background: #f4d68c; box-shadow: 0 0 0 5px #fbf3df; }
+  .quest-card { display: flex; gap: 11px; align-items: center; margin-top: 9px; padding: 12px; border: 1px solid #efdfba; border-radius: 18px; background: #fff8e8; }
+  .quest-badge { width: 37px; height: 37px; flex: 0 0 37px; display: grid; place-items: center; border-radius: 13px; color: #5e4620; background: #f1d995; font-size: 19px; }
+  .quest-copy { flex: 1; min-width: 0; }
+  .quest-copy b { display: block; font-size: 11px; }
+  .quest-copy small { display: block; margin-top: 4px; color: #7b6b4c; font-size: 9px; }
+  .quest-button { border: 0; border-radius: 10px; padding: 8px 9px; color: white; background: #205f4c; cursor: pointer; font-size: 9px; font-weight: 850; white-space: nowrap; }
+  .compact-modules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 9px; }
+  .compact-module { display: grid; justify-items: center; gap: 5px; min-height: 62px; padding: 9px 4px; border: 1px solid var(--screen-line); border-radius: 15px; background: var(--screen-card); color: var(--screen-ink); cursor: pointer; font-size: 9px; font-weight: 800; }
+  .compact-module span:first-child { font-size: 18px; }
+
+  .editorial-intro { padding: 3px 1px 9px; }
+  .editorial-intro .tiny-label { letter-spacing: .14em; }
+  .editorial-title { margin: 7px 0 7px; max-width: 270px; font-size: 23px; line-height: 1.14; letter-spacing: -.045em; font-weight: 600; }
+  .editorial-intro p { margin: 0; max-width: 300px; color: var(--screen-muted); font-size: 10px; line-height: 1.6; }
+  .reading-card { margin-top: 10px; padding: 15px 14px; border: 1px solid var(--screen-line); border-radius: 19px; background: var(--screen-card); }
+  .reading-card .tiny-label { display: flex; justify-content: space-between; align-items: center; }
+  .arabic { margin: 14px 0 11px; color: var(--screen-primary); font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Amiri", serif; font-size: 27px; line-height: 1.8; text-align: center; }
+  .latin { margin: 0; color: var(--screen-ink); font-family: ui-serif, Georgia, serif; font-size: 13px; font-style: italic; text-align: center; }
+  .translation { margin: 6px 0 0; color: var(--screen-muted); font-size: 10px; line-height: 1.55; text-align: center; }
+  .read-actions { display: flex; gap: 7px; margin-top: 13px; }
+  .primary-button, .secondary-button { min-height: 38px; border: 0; border-radius: 12px; padding: 0 12px; cursor: pointer; font-size: 10px; font-weight: 850; }
+  .primary-button { color: white; background: var(--screen-primary); }
+  .secondary-button { color: var(--screen-primary); background: var(--screen-soft); }
+  .read-actions .primary-button { flex: 1; }
+  .read-actions .secondary-button { width: 42px; padding: 0; }
+  .reading-progress { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--screen-muted); font-size: 9px; }
+  .reading-progress .progress-line { flex: 1; margin: 0; }
+  .study-list { margin-top: 15px; border-top: 1px solid var(--screen-line); }
+  .study-row { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 1px; border: 0; border-bottom: 1px solid var(--screen-line); color: var(--screen-ink); background: transparent; cursor: pointer; font: inherit; text-align: left; }
+  .study-row .module-icon { width: 33px; height: 33px; flex: 0 0 33px; display: grid; place-items: center; border-radius: 12px; background: var(--screen-soft); font-size: 16px; }
+  .study-row div:nth-child(2) { flex: 1; }
+  .study-row b { display: block; font-size: 11px; }
+  .study-row small { display: block; margin-top: 3px; color: var(--screen-muted); font-size: 9px; }
+  .study-row > span:last-child { color: var(--screen-primary); font-size: 16px; }
+
+  .page-title { margin: 2px 0 5px; font-size: 20px; font-weight: 850; letter-spacing: -.04em; }
+  .page-lede { margin: 0 0 13px; color: var(--screen-muted); font-size: 10px; line-height: 1.55; }
+  .surah-card { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 12px; border: 1px solid var(--screen-line); border-radius: 17px; background: var(--screen-card); }
+  .surah-number { width: 33px; height: 33px; flex: 0 0 33px; display: grid; place-items: center; border-radius: 12px; color: white; background: var(--screen-primary); font-size: 11px; font-weight: 900; }
+  .surah-meta { flex: 1; min-width: 0; }
+  .surah-meta b { display: block; font-size: 11px; }
+  .surah-meta small { display: block; margin-top: 3px; color: var(--screen-muted); font-size: 9px; }
+  .surah-status { color: var(--screen-primary); font-size: 9px; font-weight: 850; }
+  .locked .surah-number { background: #aab4aa; }
+  .locked .surah-status { color: #7f887e; }
+  .path-tip { margin-top: 12px; padding: 12px; border-radius: 16px; color: var(--screen-ink); background: var(--screen-soft); font-size: 10px; line-height: 1.55; }
+  .path-tip b { display: block; margin-bottom: 3px; font-size: 11px; }
+  .route-large { position: relative; padding: 14px 14px 13px; border-radius: 21px; background: #174d40; color: white; }
+  .route-large .tiny-label { color: rgba(255,255,255,.68); }
+  .route-large h3 { margin: 8px 0 2px; font-size: 17px; }
+  .route-large > p { margin: 0; color: rgba(255,255,255,.72); font-size: 9px; }
+  .vertical-route { position: relative; margin: 13px 0 1px 6px; padding-left: 22px; }
+  .vertical-route:before { content: ""; position: absolute; left: 10px; top: 11px; bottom: 25px; border-left: 2px dashed rgba(255,255,255,.38); }
+  .vertical-stop { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; }
+  .stop-dot { position: absolute; left: -19px; width: 18px; height: 18px; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.5); border-radius: 50%; color: #164d3f; background: #f4d890; font-size: 9px; }
+  .vertical-stop:not(.stop-done) .stop-dot { color: white; background: #376c5d; }
+  .vertical-stop strong { font-size: 10px; }
+  .vertical-stop small { display: block; margin-top: 2px; color: rgba(255,255,255,.67); font-size: 8px; }
+  .vertical-stop .stop-state { margin-left: auto; color: rgba(255,255,255,.78); font-size: 8px; }
+  .simple-progress { margin: 10px 0; padding: 13px; border: 1px solid var(--screen-line); border-radius: 17px; background: var(--screen-card); }
+  .simple-progress-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 10px; font-weight: 800; }
+  .simple-progress-top span:last-child { color: var(--screen-muted); font-weight: 650; }
+  .simple-progress .progress-line { margin: 0; }
+  .learn-shell { padding: 12px; border: 1px solid var(--screen-line); border-radius: 20px; background: var(--screen-card); }
+  .lesson-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .lesson-pill { padding: 5px 8px; border-radius: 99px; color: var(--screen-primary); background: var(--screen-soft); font-size: 9px; font-weight: 850; }
+  .lesson-ayah { margin: 9px 0 2px; padding: 12px 8px; border-radius: 15px; background: var(--screen-bg); }
+  .lesson-ayah .arabic { margin: 0 0 4px; font-size: 27px; }
+  .lesson-ayah .latin { font-size: 11px; }
+  .source-note { margin: 9px 0 0; padding: 8px 9px; border: 1px solid #f0dfbd; border-radius: 12px; color: #755a29; background: #fff7e5; font-size: 9px; line-height: 1.45; }
+  .source-note strong { display: block; margin-bottom: 3px; color: #694d1c; font-size: 9px; }
+  .chunk-label { margin: 13px 1px 6px; font-size: 10px; font-weight: 850; }
+  .chunk-row { display: flex; width: 100%; align-items: center; gap: 8px; margin: 6px 0; padding: 7px 10px; border: 1px solid var(--screen-line); border-radius: 13px; color: var(--screen-ink); background: var(--screen-card); cursor: pointer; font: inherit; text-align: left; }
+  .chunk-row span:first-child { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 8px; color: var(--screen-primary); background: var(--screen-soft); font-size: 12px; }
+  .chunk-row span:last-child { flex: 1; text-align: right; color: var(--screen-primary); font-family: "Noto Naskh Arabic", "Noto Sans Arabic", serif; font-size: 19px; }
+  .lesson-cta { width: 100%; margin-top: 8px; }
+  .learn-status { margin: 7px 0 0; color: var(--screen-muted); font-size: 8px; line-height: 1.4; text-align: center; }
+  .parents-hero { padding: 15px; border-radius: 19px; color: white; background: linear-gradient(135deg, var(--screen-primary), #4e8060); }
+  .parents-hero .tiny-label { color: rgba(255,255,255,.7); }
+  .parents-hero h2 { margin: 7px 0 4px; font-size: 18px; letter-spacing: -.035em; }
+  .parents-hero p { margin: 0; color: rgba(255,255,255,.82); font-size: 10px; line-height: 1.5; }
+  .parent-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 9px; }
+  .parent-stat { padding: 11px; border: 1px solid var(--screen-line); border-radius: 15px; background: var(--screen-card); }
+  .parent-stat b { display: block; color: var(--screen-primary); font-size: 18px; }
+  .parent-stat small { display: block; margin-top: 2px; color: var(--screen-muted); font-size: 9px; }
+  .setting-card { margin-top: 9px; padding: 12px; border: 1px solid var(--screen-line); border-radius: 16px; background: var(--screen-card); }
+  .setting-card h3 { margin: 0 0 5px; font-size: 11px; }
+  .setting-card p { margin: 0; color: var(--screen-muted); font-size: 9px; line-height: 1.5; }
+  .setting-options { display: flex; gap: 5px; margin-top: 9px; }
+  .setting-options span { flex: 1; padding: 7px 3px; border-radius: 9px; color: var(--screen-muted); background: var(--screen-bg); text-align: center; font-size: 8px; font-weight: 800; }
+  .setting-options span.active { color: white; background: var(--screen-primary); }
+  .privacy-foot { margin: 11px 2px 3px; padding: 10px; border-radius: 13px; color: var(--screen-muted); background: var(--screen-soft); font-size: 9px; line-height: 1.5; }
+  .gate-card { margin-top: 9px; padding: 17px; border: 1px solid var(--screen-line); border-radius: 20px; background: var(--screen-card); text-align: center; }
+  .gate-icon { width: 48px; height: 48px; display: grid; place-items: center; margin: 0 auto 9px; border-radius: 16px; color: var(--screen-primary); background: var(--screen-soft); font-size: 22px; }
+  .gate-card h2 { margin: 0; font-size: 17px; }
+  .gate-card p { margin: 7px 0 13px; color: var(--screen-muted); font-size: 10px; line-height: 1.5; }
+  .answer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .answer-grid button { min-height: 40px; border: 1px solid var(--screen-line); border-radius: 11px; color: var(--screen-ink); background: var(--screen-bg); cursor: pointer; font-weight: 850; }
+  .answer-grid button:hover { border-color: var(--screen-primary); }
+  .back-home { width: 100%; margin-top: 12px; }
+
+  .preview-caption { max-width: 402px; margin: 10px auto 0; color: #7b8980; font-size: 10px; line-height: 1.5; text-align: center; }
+  .notes-panel { position: sticky; top: 18px; padding: 7px 0; }
+  .notes-panel .eyebrow { margin-bottom: 10px; }
+  .notes-panel h2 { margin: 0; font-family: ui-serif, Georgia, serif; font-size: 32px; line-height: 1.06; letter-spacing: -.04em; }
+  .notes-lede { margin: 12px 0 18px; color: #64756e; font-size: 14px; line-height: 1.7; }
+  .design-detail { padding: 17px 0; border-top: 1px solid #e0e6de; }
+  .detail-label { color: #6c7c73; font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+  .detail-copy { margin: 7px 0 0; color: #354c43; font-size: 13px; line-height: 1.62; }
+  .swatch-row { display: flex; gap: 9px; margin-top: 12px; }
+  .swatch { display: flex; align-items: center; gap: 6px; color: #718078; font-size: 10px; }
+  .swatch i { width: 15px; height: 15px; border: 1px solid rgba(0,0,0,.05); border-radius: 50%; background: var(--sw); }
+  .choose-button { width: 100%; min-height: 49px; display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 15px; border: 0; border-radius: 14px; color: white; background: #185d52; box-shadow: 0 8px 16px rgba(24,93,82,.18); cursor: pointer; font-size: 13px; font-weight: 850; transition: transform .15s ease, background .15s ease; }
+  .choose-button:hover { transform: translateY(-1px); background: #104b42; }
+  .choose-button.chosen { color: #165348; background: #deeee5; box-shadow: none; }
+  .selection-help { margin: 9px 2px 0; color: #7b8981; font-size: 10px; line-height: 1.5; text-align: center; }
+  .guardrails { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 12px; margin-top: 18px; padding: 17px 19px; border: 1px solid #e3e9e1; border-radius: 17px; background: rgba(255,255,255,.62); }
+  .guardrails .shield { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 11px; color: #1b6759; background: #e1f0e7; }
+  .guardrails p { margin: 0; color: #62736a; font-size: 11px; line-height: 1.65; }
+  .guardrails strong { color: #263f35; }
+  .footer-note { margin: 17px 2px 0; color: #829087; font-size: 10px; line-height: 1.6; text-align: center; }
+  .modal-backdrop { position: fixed; z-index: 10; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(15,31,28,.52); backdrop-filter: blur(4px); }
+  .modal-backdrop.open { display: flex; }
+  .modal { width: min(440px, 100%); padding: 24px; border: 1px solid rgba(255,255,255,.65); border-radius: 22px; background: #fffdf7; box-shadow: 0 24px 80px rgba(0,0,0,.23); }
+  .modal-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px; color: #785923; background: #fff0ce; font-size: 21px; }
+  .modal h2 { margin: 15px 0 7px; font-family: ui-serif, Georgia, serif; font-size: 25px; letter-spacing: -.03em; }
+  .modal p { margin: 0; color: #65756d; font-size: 13px; line-height: 1.65; }
+  .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .modal-actions button { min-height: 42px; padding: 0 14px; border: 1px solid #e2e8df; border-radius: 12px; color: #41544b; background: white; cursor: pointer; font-size: 12px; font-weight: 800; }
+  .modal-actions button.primary { color: white; border-color: #1b6659; background: #1b6659; }
+  .toast { position: fixed; z-index: 11; left: 50%; bottom: 22px; max-width: calc(100% - 32px); transform: translate(-50%, 15px); opacity: 0; pointer-events: none; padding: 11px 15px; border-radius: 99px; color: white; background: #173e35; box-shadow: 0 8px 25px rgba(0,0,0,.2); font-size: 12px; font-weight: 750; transition: opacity .2s ease, transform .2s ease; }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  @media (max-width: 780px) {
+    .studio { width: min(100% - 26px, 620px); padding-top: 17px; }
+    .masthead { padding-bottom: 28px; }
+    .intro { grid-template-columns: 1fr; gap: 8px; }
+    .prototype-stamp { display: flex; justify-items: start; justify-content: start; align-items: center; }
+    .variant-grid { gap: 8px; }
+    .variant-option { padding: 8px; border-radius: 15px; }
+    .mini-screen { height: 72px; padding: 6px; border-radius: 9px; }
+    .mini-bar { margin-bottom: 5px; }
+    .mini-hero { height: 28px; margin: 5px 0 4px; padding: 5px; border-radius: 6px; }
+    .mini-hero b { height: 4px; }
+    .mini-hero span { height: 3px; margin-top: 3px; }
+    .mini-tile { height: 16px; border-radius: 5px; }
+    .mini-b .mini-hero { height: 27px; }
+    .mini-b .mini-tile { height: 19px; }
+    .mini-c .mini-hero { height: 31px; }
+    .option-copy { display: block; padding: 8px 1px 1px; }
+    .option-title { font-size: 14px; }
+    .option-sub { font-size: 9px; }
+    .palette-dots { margin-top: 6px; }
+    .workbench { grid-template-columns: 1fr; gap: 25px; margin-top: 16px; padding: 17px 12px 20px; border-radius: 20px; }
+    .notes-panel { position: static; padding: 5px 5px 0; }
+    .phone-shell { width: min(100%, 402px); }
+  }
+  @media (max-width: 430px) {
+    .studio { width: calc(100% - 20px); }
+    .masthead { gap: 9px; }
+    .mast-meta .tag:first-child { display: none; }
+    .tag { padding: 6px 8px; font-size: 9px; }
+    h1 { font-size: 38px; }
+    .intro p { font-size: 13px; }
+    .section-label { margin-top: 24px; }
+    .section-label span { font-size: 10px; text-align: right; }
+    .variant-grid { gap: 6px; }
+    .variant-option { padding: 6px; }
+    .choice-number { font-size: 9px; }
+    .choice-state { padding: 3px 5px; font-size: 7px; }
+    .option-title { font-size: 12px; }
+    .option-sub { min-height: 24px; font-size: 8px; }
+    .palette-dots i { width: 7px; height: 7px; }
+    .phone-shell { border-radius: 34px; padding: 6px; }
+    .phone-ui { height: 742px; border-radius: 29px; }
+    .workbench { padding: 13px 8px 18px; }
+    .preview-toolbar { padding: 0 4px; }
+    .view-tabs { padding: 0 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="studio">
+  <header class="masthead">
+    <div class="brand" aria-label="QuranAnak product design">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 18.5V7.2c0-.8.7-1.4 1.5-1.2l5.5 1.6 5.5-1.6c.8-.2 1.5.4 1.5 1.2v11.3l-7-2-7 2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7.8v8.7" stroke="currentColor" stroke-width="1.7"/><path d="m18.5 3 .6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.3.7.3-1.4-1-1 1.4-.2.6-1.3Z" fill="#F4D17D"/></svg>
+      </span>
+      <span class="brand-text">QuranAnak <small>DESIGN EXPLORATION</small></span>
+    </div>
+    <div class="mast-meta"><span class="tag">UX · UI · frontend</span><span class="tag dark">v0.2.1 · prototipe</span></div>
+  </header>
+
+  <section class="intro" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">Arah desain produk · sesi berikutnya</p>
+      <h1 id="page-title">Tiga cara membuat<br>belajar terasa dekat.</h1>
+      <p>Semua varian memakai alur QuranAnak yang sama. Pilih suasana visualnya dahulu; prototipe bisa diklik untuk meninjau Beranda, Peta, Dengar &amp; Tiru, dan Area Orang Tua.</p>
+    </div>
+    <div class="prototype-stamp"><strong>01 layar · 04 alur</strong><span>Data profil dan progres hanya contoh.</span></div>
+  </section>
+
+  <div class="section-label"><h2>Pilih arah visual</h2><span>Klik kartu untuk melihat prototipe interaktif</span></div>
+  <section class="variant-grid" aria-label="Pilih satu dari tiga varian desain">
+    <button class="variant-option" type="button" data-pick="1" aria-pressed="false">
+      <span class="choice-head"><span class="choice-number">VARIAN 01</span><span class="choice-state">Dilihat</span></span>
+      <span class="mini-screen mini-a" aria-hidden="true"><span class="mini-bar"><i></i><i></i></span><span class="mini-title"></span><span class="mini-copy"></span><span class="mini-hero"><b></b><span></span></span><span class="mini-row"><i class="mini-tile"></i><i class="mini-tile"></i></span></span>
+      <span class="option-copy"><span class="option-text"><span class="option-title">Sahabat Qurani</span><span class="option-sub">Hangat · ceria · langkah kecil</span></span><span class="palette-dots" aria-hidden="true"><i style="--dot:#14685f"></i><i style="--dot:#f4bd61"></i><i style="--dot:#fff5e4"></i></span></span>
+    </button>
+    <button class="variant-option" type="button" data-pick="2" aria-pressed="true">
+      <span class="choice-head"><span class="choice-number">VARIAN 02</span><span class="choice-state">Dipilih</span></span>
+      <span class="mini-screen mini-b" aria-hidden="true"><span class="mini-bar"><i></i><i></i></span><span class="mini-title"></span><span class="mini-copy"></span><span class="mini-hero"><b></b><span></span></span><span class="mini-row"><i class="mini-tile"></i><i class="mini-tile"></i><i class="mini-tile"></i></span></span>
+      <span class="option-copy"><span class="option-text"><span class="option-title">Jejak Petualangan</span><span class="option-sub">Peta · eksplorasi · progres</span></span><span class="palette-dots" aria-hidden="true"><i style="--dot:#174d40"></i><i style="--dot:#f1c66c"></i><i style="--dot:#eef5ec"></i></span></span>
+    </button>
+    <button class="variant-option" type="button" data-pick="3" aria-pressed="false">
+      <span class="choice-head"><span class="choice-number">VARIAN 03</span><span class="choice-state">Dilihat</span></span>
+      <span class="mini-screen mini-c" aria-hidden="true"><span class="mini-bar"><i></i><i></i></span><span class="mini-title"></span><span class="mini-copy"></span><span class="mini-hero"><b></b><span></span></span><span class="mini-row"><i class="mini-tile"></i><i class="mini-tile"></i></span></span>
+      <span class="option-copy"><span class="option-text"><span class="option-title">Ruang Tenang</span><span class="option-sub">Fokus ayat · teduh · rapi</span></span><span class="palette-dots" aria-hidden="true"><i style="--dot:#3f624d"></i><i style="--dot:#c3a36c"></i><i style="--dot:#f4f2ea"></i></span></span>
+    </button>
+  </section>
+
+  <section class="workbench" aria-label="Pratinjau dan catatan desain">
+    <div class="preview-column">
+      <div class="preview-toolbar"><strong>Pratinjau perangkat</strong><span id="previewVariant">01 / Sahabat Qurani</span></div>
+      <nav class="view-tabs" aria-label="Pilih layar prototipe">
+        <button class="view-tab" type="button" data-view="home" aria-pressed="true">Beranda</button>
+        <button class="view-tab" type="button" data-view="path" aria-pressed="false">Peta</button>
+        <button class="view-tab" type="button" data-view="learn" aria-pressed="false">Dengar &amp; Tiru</button>
+        <button class="view-tab" type="button" data-view="gate" aria-pressed="false">Area Orang Tua</button>
+      </nav>
+      <div class="device-stage">
+        <div class="phone-shell">
+          <div class="phone-ui">
+            <div class="phone-status"><span>9:41</span><span class="status-icons" aria-hidden="true">● ◔ ▰</span></div>
+            <header class="app-header" id="appHeader"></header>
+            <main class="app-view" id="appView" tabindex="0" aria-label="Layar aplikasi QuranAnak"></main>
+            <nav class="app-nav" id="appNav" aria-label="Navigasi prototipe"></nav>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <p class="preview-caption">Pratinjau UI; tombol mensimulasikan alur. Bukan APK dan tidak menyimpan progres.</p>
+    </div>
+
+    <aside class="notes-panel" aria-live="polite">
+      <p class="eyebrow">Arah yang sedang ditinjau</p>
+      <h2 id="detailTitle">Sahabat Qurani</h2>
+      <p class="notes-lede" id="detailLede"></p>
+      <div class="design-detail"><div class="detail-label">Prinsip visual</div><p class="detail-copy" id="detailPrinciple"></p></div>
+      <div class="design-detail"><div class="detail-label">Palet &amp; nuansa</div><div class="swatch-row" id="detailSwatches"></div></div>
+      <div class="design-detail"><div class="detail-label">Yang tetap dijaga</div><p class="detail-copy">Area anak bebas iklan dan akun; orang tua tetap punya gerbang; asal suara TTS diberi label. Tidak ada skor kompetisi atau tekanan streak.</p></div>
+      <button class="choose-button chosen" id="chooseButton" type="button" data-action="choose"><span aria-hidden="true">✓</span><span id="chooseText">Varian 02 dipilih</span></button>
+      <p class="selection-help" id="selectionHelp">Siap dibahas. Balas di chat: “Pilih 2”.</p>
+    </aside>
+  </section>
+
+  <section class="guardrails" aria-label="Catatan produk yang dipertahankan">
+    <span class="shield" aria-hidden="true">✓</span>
+    <p><strong>Konteks produk dipertahankan:</strong> isi memakai data contoh yang sudah ada di repo; audio qari berlisensi belum tersedia; saat suara Arab offline belum siap, prototipe menampilkan pesan informatif—bukan suara TTS yang salah. Teks dan makna tetap menunggu telaah guru/ustaz.</p>
+  </section>
+  <p class="footer-note">Prototipe visual mandiri · CSS dan JavaScript inline, tanpa CDN/font eksternal · belum mengubah kode Android Compose.</p>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="presentation" aria-hidden="true">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+    <div class="modal-icon" id="modalIcon" aria-hidden="true">🔈</div>
+    <h2 id="modalTitle">Suara Arab belum siap</h2>
+    <p id="modalText">Data suara Arab offline belum tersedia di perangkat ini. Pasang suara Arab melalui Pengaturan TTS. TTS perangkat hanyalah contoh sementara, bukan bacaan qari.</p>
+    <div class="modal-actions"><button type="button" data-action="close-modal">Nanti</button><button class="primary" type="button" data-action="settings-demo">Buka pengaturan TTS</button></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const variants = {
+    1: {
+      name: "Sahabat Qurani",
+      short: "Sahabat Qurani",
+      lede: "Antarmuka yang hangat dan ceria, dengan satu misi yang jelas lalu pilihan belajar yang mudah ditemukan.",
+      principle: "Anak tidak perlu menebak langkah selanjutnya. Satu ajakan utama, kartu besar, bahasa pendek, dan apresiasi lembut.",
+      colors: [["Teal", "#14685f"], ["Mentari", "#f4bd61"], ["Krem", "#fff5e4"]],
+    },
+    2: {
+      name: "Jejak Petualangan",
+      short: "Jejak Petualangan",
+      lede: "Belajar terasa seperti menjelajah rute pendek. Progres tampak, tetapi tidak ada peringkat, streak, atau hukuman saat berhenti.",
+      principle: "Peta visual membuat urutan materi mudah dipahami. Tiap titik hanya mendorong eksplorasi berikutnya—bukan kompetisi.",
+      colors: [["Hutan", "#174d40"], ["Pasir", "#f1c66c"], ["Daun", "#eef5ec"]],
+    },
+    3: {
+      name: "Ruang Tenang",
+      short: "Ruang Tenang",
+      lede: "Tampilan lebih teduh dan editorial. Bacaan Arab, arti, dan sesi bersama orang tua menjadi fokus; dekorasi dikurangi.",
+      principle: "Ruang baca yang lapang, hierarki teks yang jelas, dan aksen secukupnya untuk membantu fokus tanpa menghilangkan rasa anak.",
+      colors: [["Sage", "#3f624d"], ["Emas lembut", "#c3a36c"], ["Kertas", "#f4f2ea"]],
+    }
+  };
+
+  const state = { variant: 2, screen: "home", completed: false, selected: 2 };
+  const arabicVerse = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+  const screens = { home: "Beranda", path: "Peta", learn: "Dengar & Tiru", gate: "Area Orang Tua", parents: "Area Orang Tua" };
+  let toastTimer;
+
+  const byId = (id) => document.getElementById(id);
+  const escapeAttr = (s) => String(s).replaceAll('"', '&quot;');
+
+  function appHeader() {
+    return `<div class="app-logo" aria-hidden="true">ق</div><div class="app-name"><b>QuranAnak</b><small>Belajar bersama</small></div><span class="app-header-spacer"></span><button class="parent-shortcut" type="button" data-action="parent-gate" aria-label="Buka area orang tua dengan gerbang"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>`;
+  }
+
+  function appNav() {
+    const active = state.screen === "parents" || state.screen === "gate" ? "" : state.screen;
+    const items = [
+      ["home", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v12h13V9M9.5 21v-7h5v7"/></svg>', "Beranda"],
+      ["path", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 5-2 8 2 5-2v16l-5 2-8-2-5 2V5ZM8 3v16M16 5v16"/></svg>', "Peta"],
+      ["learn", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/></svg>', "Belajar"]
+    ];
+    return items.map(([id, icon, label]) => `<button class="nav-item" type="button" data-nav="${id}" ${active === id ? 'aria-current="page"' : ""}><span class="nav-icon" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join("");
+  }
+
+  function homeOne() {
+    return `<section class="welcome-card"><span class="tiny-label">ASSALAMU'ALAIKUM</span><h2>Halo, Teman Kecil!</h2><p>Belajar sedikit demi sedikit. Setiap langkah kecil itu hebat.</p><span class="welcome-flower" aria-hidden="true">🌙</span><div class="stat-pills"><span>⭐ 12 bintang</span><span>🔤 8 huruf dikenal</span></div></section>
+      <section class="mission-card"><div class="mission-top"><span class="tiny-label">✨ MISI HARI INI</span><span class="mission-icon" aria-hidden="true">📖</span></div><h3>${state.completed ? "MasyaAllah, satu ayat selesai!" : "Yuk, belajar satu ayat"}</h3><p>Al-Fatihah · ayat 1 · dengar, tiru, lalu pahami.</p><div class="progress-line"><i style="width:${state.completed ? "8" : "4"}%"></i></div><div class="mission-bottom"><span>${state.completed ? "2 dari 55 ayat (contoh)" : "1 dari 55 ayat (contoh)"}</span><button class="text-link" type="button" data-view="learn">Mulai →</button></div></section>
+      <div class="phone-section-head"><strong>Belajar apa hari ini?</strong><span>5 kegiatan</span></div>
+      <div class="module-grid"><button class="module-card" style="--module-bg:#e1f1e8" data-view="path"><span class="module-icon">ا ب ت</span><b>Kenal Huruf</b><small>28 huruf hijaiyah</small></button><button class="module-card" style="--module-bg:#ffedc8" data-view="path"><span class="module-icon">📖</span><b>Baca Kata</b><small>Gabungkan huruf</small></button><button class="module-card" style="--module-bg:#e0edf7" data-view="learn"><span class="module-icon">👂</span><b>Dengar &amp; Tiru</b><small>Ulangi perlahan</small></button><button class="module-card" style="--module-bg:#f8e6e9" data-view="learn"><span class="module-icon">🌟</span><b>Hafalan</b><small>Latihan tanpa buru-buru</small></button></div>
+      <button class="continue-card" type="button" data-view="path"><span class="continue-icon">🗺️</span><span class="continue-copy"><b>Peta petualangan</b><small>Jelajahi surah pendek</small></span><span class="round-arrow" aria-hidden="true">→</span></button><p class="home-note">Tanpa iklan · Tanpa akun · Belajar bersama keluarga</p>`;
+  }
+
+  function homeTwo() {
+    return `<section class="level-card"><div class="level-row"><span class="level-pill">PENJELAJAH PEMULA</span><span class="level-stars">⭐ 12 bintang</span></div><h2>Perjalanan Qurani</h2><p>Tak perlu cepat. Satu titik kecil setiap kali belajar.</p><div class="progress-line"><i></i></div><div class="level-row"><span style="font-size:9px;color:rgba(255,255,255,.75)">1 dari 55 ayat (contoh)</span><span style="font-size:9px;color:#f5d680">4%</span></div></section>
+      <section class="journey-map"><h3>Jejak hari ini</h3><p>Surah Al-Fatihah · langkah pertama</p><div class="route"><div class="route-track"></div><div class="route-node done"><span class="route-dot">✓</span><span>Kenal</span></div><div class="route-node current"><span class="route-dot">1</span><span>Dengar</span></div><div class="route-node"><span class="route-dot">2</span><span>Tiru</span></div></div></section>
+      <section class="quest-card"><span class="quest-badge">👂</span><span class="quest-copy"><b>Misi kecil: dengarkan ayat</b><small>Al-Fatihah · ayat 1 · ±2 menit</small></span><button class="quest-button" type="button" data-view="learn">Lanjut →</button></section>
+      <div class="phone-section-head"><strong>Pilih tempat belajar</strong><span>tanpa peringkat</span></div><div class="compact-modules"><button class="compact-module" data-view="path"><span>ا ب ت</span><span>Huruf</span></button><button class="compact-module" data-view="learn"><span>👂</span><span>Dengar</span></button><button class="compact-module" data-view="learn"><span>💡</span><span>Makna</span></button></div>
+      <button class="continue-card" type="button" data-view="path"><span class="continue-icon">🧭</span><span class="continue-copy"><b>Lihat peta belajar</b><small>11 surah · contoh urutan</small></span><span class="round-arrow" aria-hidden="true">→</span></button><p class="home-note">Tidak ada streak atau papan peringkat</p>`;
+  }
+
+  function homeThree() {
+    return `<div class="editorial-intro"><span class="tiny-label">BELAJAR BERSAMA KELUARGA</span><h2 class="editorial-title">Al-Qur'an, sedikit demi sedikit.</h2><p>Temukan satu bacaan, dengarkan dengan pendamping, lalu pahami maknanya bersama.</p></div>
+      <section class="reading-card"><div class="tiny-label"><span>AYAT UNTUK HARI INI</span><span>01 / 07</span></div><p class="arabic" dir="rtl" lang="ar">${arabicVerse}</p><p class="latin">Bismillaahir-rahmaanir-rahiim.</p><p class="translation">Dengan nama Allah, Yang Maha Pengasih lagi Maha Penyayang.</p><div class="read-actions"><button class="primary-button" type="button" data-action="tts">◖ &nbsp;Dengar ayat</button><button class="secondary-button" type="button" data-view="learn" aria-label="Buka latihan dengar dan tiru">···</button></div></section>
+      <div class="reading-progress"><span>Progres</span><div class="progress-line"><i style="width:${state.completed ? "8" : "4"}%"></i></div><b>${state.completed ? "2" : "1"}/55</b></div>
+      <div class="phone-section-head"><strong>Jalur belajar</strong><span>pilih sesuai kesiapan</span></div><div class="study-list"><button class="study-row" type="button" data-view="path"><span class="module-icon">ا</span><span><b>Huruf dan kata</b><small>Mulai dari bunyi dasar</small></span><span>→</span></button><button class="study-row" type="button" data-view="learn"><span class="module-icon">👂</span><span><b>Dengar &amp; Tiru</b><small>Latihan bersama pendamping</small></span><span>→</span></button><button class="study-row" type="button" data-view="learn"><span class="module-icon">💡</span><span><b>Pahami makna</b><small>Bahasa sederhana untuk anak</small></span><span>→</span></button></div><p class="home-note">Tanpa iklan · Tanpa akun</p>`;
+  }
+
+  function renderHome() {
+    if (state.variant === 1) return homeOne();
+    if (state.variant === 2) return homeTwo();
+    return homeThree();
+  }
+
+  function renderPath() {
+    if (state.variant === 1) {
+      return `<h2 class="page-title">Peta Petualangan</h2><p class="page-lede">Satu langkah pada satu waktu. Surah berikutnya terbuka setelah belajar bersama.</p><div class="simple-progress"><div class="simple-progress-top"><span>Progres contoh</span><span>1 / 55 ayat</span></div><div class="progress-line"><i style="width:4%"></i></div></div><div class="surah-card"><span class="surah-number">1</span><span class="surah-meta"><b>Al-Fatihah</b><small>Pembuka · 7 ayat · mulai bersama</small></span><span class="surah-status">Mulai →</span></div><div class="surah-card locked"><span class="surah-number">2</span><span class="surah-meta"><b>Al-Ikhlas</b><small>4 ayat · langkah selanjutnya</small></span><span class="surah-status">🔒</span></div><div class="surah-card locked"><span class="surah-number">3</span><span class="surah-meta"><b>Al-Falaq</b><small>5 ayat · nanti, tidak perlu buru-buru</small></span><span class="surah-status">🔒</span></div><div class="path-tip"><b>🌿 Ingat</b>Berhenti dan istirahat kapan pun dibutuhkan. Belajar Al-Qur'an tidak perlu dikejar.</div><button class="primary-button back-home" type="button" data-view="learn">Lanjutkan Al-Fatihah →</button>`;
+    }
+    if (state.variant === 2) {
+      return `<h2 class="page-title">Peta Perjalanan</h2><p class="page-lede">Jalur contoh belajar surah pendek. Tiap titik bisa diulang kapan saja.</p><section class="route-large"><span class="tiny-label">JALUR SURAH · CONTOH</span><h3>Al-Fatihah</h3><p>Mulai dari yang dekat, ulangi dengan tenang.</p><div class="vertical-route"><div class="vertical-stop stop-done"><span class="stop-dot">✓</span><span><strong>Kenal surah</strong><small>Nama dan urutannya</small></span><span class="stop-state">selesai</span></div><div class="vertical-stop"><span class="stop-dot">1</span><span><strong>Dengar ayat 1</strong><small>Bersama suara Arab yang tersedia</small></span><span class="stop-state">sekarang</span></div><div class="vertical-stop"><span class="stop-dot">2</span><span><strong>Tiru perlahan</strong><small>Orang tua mendampingi</small></span><span class="stop-state">berikut</span></div><div class="vertical-stop"><span class="stop-dot">3</span><span><strong>Pahami makna</strong><small>Obrolkan dengan keluarga</small></span><span class="stop-state">nanti</span></div></div></section><div class="surah-card" style="margin-top:10px"><span class="surah-number">✓</span><span class="surah-meta"><b>Al-Ikhlas</b><small>Surah berikutnya · terkunci sementara</small></span><span class="surah-status">🔒</span></div><div class="path-tip"><b>Tanpa perlombaan</b>Tak ada hitung mundur, streak, atau papan peringkat. Jalani sesuai kesiapan anak.</div>`;
+    }
+    return `<h2 class="page-title">Susunan belajar</h2><p class="page-lede">Urutan adalah panduan, bukan target. Pendamping boleh memilih latihan yang sesuai.</p><div class="simple-progress"><div class="simple-progress-top"><span>Perjalanan contoh</span><span>1 dari 55 ayat</span></div><div class="progress-line"><i style="width:4%"></i></div></div><div class="study-list"><button class="study-row" type="button" data-view="learn"><span class="module-icon">01</span><span><b>Al-Fatihah · Pembuka</b><small>7 ayat · langkah pertama</small></span><span>→</span></button><button class="study-row" type="button" data-view="learn"><span class="module-icon">02</span><span><b>Al-Ikhlas</b><small>4 ayat · setelah siap</small></span><span style="color:var(--screen-muted)">⌑</span></button><button class="study-row" type="button" data-view="learn"><span class="module-icon">03</span><span><b>Al-Falaq</b><small>5 ayat · setelah siap</small></span><span style="color:var(--screen-muted)">⌑</span></button><button class="study-row" type="button" data-view="learn"><span class="module-icon">04</span><span><b>An-Nas</b><small>6 ayat · setelah siap</small></span><span style="color:var(--screen-muted)">⌑</span></button></div><div class="path-tip"><b>Catatan pendamping</b>Validasi bacaan tetap oleh guru/ustaz atau orang tua; aplikasi bukan pengganti talaqqi.</div>`;
+  }
+
+  function renderLearn() {
+    const source = "TTS perangkat · contoh sementara, bukan qari";
+    const sourceText = "Data suara Arab offline belum terpasang? Ayat tidak dibacakan dengan pelafalan Indonesia yang keliru. Buka Pengaturan TTS untuk menambahkan suara Arab.";
+    if (state.variant === 1) {
+      return `<h2 class="page-title">Dengar &amp; Tiru</h2><p class="page-lede">Pelan-pelan ya. Dengarkan satu potongan, lalu tirukan bersama pendamping.</p><section class="learn-shell"><div class="lesson-head"><span class="tiny-label">AL-FATIHAH</span><span class="lesson-pill">Ayat 1 dari 7</span></div><div class="lesson-ayah"><p class="arabic" dir="rtl" lang="ar">${arabicVerse}</p><p class="latin">Bismillaahir-rahmaanir-rahiim.</p></div><button class="primary-button lesson-cta" type="button" data-action="tts">◖ &nbsp;Dengar ayat lengkap</button><p class="learn-status">${source}</p><div class="source-note"><strong>🔈 Suara Arab belum siap?</strong>${sourceText}</div></section><div class="chunk-label">Dengar per potongan</div><button class="chunk-row" type="button" data-action="tts"><span>◖</span><span>بِسْمِ اللَّهِ</span></button><button class="chunk-row" type="button" data-action="tts"><span>◖</span><span>الرَّحْمَٰنِ الرَّحِيمِ</span></button><button class="primary-button lesson-cta" type="button" data-action="complete">${state.completed ? "✓ Ayat ditandai selesai (contoh)" : "⭐ Aku sudah mencoba"}</button><p class="learn-status">Belum ada rekaman qari berlisensi. Suara dan konten di prototipe bukan penilaian tajwid.</p>`;
+    }
+    if (state.variant === 2) {
+      return `<div class="level-row" style="margin-bottom:9px"><span class="lesson-pill">MISI 01 · DENGARKAN</span><span class="tiny-label">± 2 menit</span></div><h2 class="page-title">Satu ayat, satu langkah</h2><p class="page-lede">Pilih dengar atau ulangi potongan. Tidak harus selesai sekaligus.</p><section class="level-card" style="padding:13px"><div class="level-row"><span class="level-pill">AL-FATIHAH</span><span class="level-stars">1 / 7</span></div><div class="lesson-ayah" style="margin-top:10px;background:rgba(255,255,255,.96)"><p class="arabic" dir="rtl" lang="ar">${arabicVerse}</p><p class="latin">Bismillaahir-rahmaanir-rahiim.</p></div><button class="primary-button lesson-cta" type="button" data-action="tts" style="color:#173f36;background:#f1ce7b">◖ &nbsp;Dengar ayat</button></section><div class="source-note"><strong>SUMBER SUARA</strong>${source}. ${sourceText}</div><div class="chunk-label">Checkpoint latihan</div><button class="chunk-row" type="button" data-action="tts"><span>1</span><span>بِسْمِ اللَّهِ</span></button><button class="chunk-row" type="button" data-action="tts"><span>2</span><span>الرَّحْمَٰنِ الرَّحِيمِ</span></button><button class="quest-button" type="button" data-action="complete" style="width:100%;min-height:39px;margin-top:8px">${state.completed ? "✓ Langkah dicoba (contoh)" : "Tandai sudah mencoba →"}</button><p class="learn-status">Aplikasi tidak memberi skor tajwid otomatis.</p>`;
+    }
+    return `<span class="tiny-label">SESI BERSAMA · 01</span><h2 class="page-title" style="font-weight:600">Al-Fatihah, ayat pertama</h2><p class="page-lede">Baca teksnya, dengarkan contoh suara yang tersedia, lalu belajar bersama pendamping.</p><section class="reading-card"><div class="tiny-label"><span>النَّصُّ الْعَرَبِيُّ</span><span>١ / ٧</span></div><p class="arabic" dir="rtl" lang="ar" style="font-size:30px;margin:17px 0">${arabicVerse}</p><p class="latin">Bismillaahir-rahmaanir-rahiim.</p><p class="translation">Dengan nama Allah, Yang Maha Pengasih lagi Maha Penyayang.</p><button class="primary-button lesson-cta" type="button" data-action="tts">◖ &nbsp;Dengarkan contoh</button></section><div class="source-note"><strong>TRANSPARANSI SUARA</strong>${source}. Belum ada qari berlisensi. ${sourceText}</div><div class="phone-section-head"><strong>Potongan bacaan</strong><span>2 bagian</span></div><button class="chunk-row" type="button" data-action="tts"><span>◖</span><span>بِسْمِ اللَّهِ</span></button><button class="chunk-row" type="button" data-action="tts"><span>◖</span><span>الرَّحْمَٰنِ الرَّحِيمِ</span></button><button class="secondary-button lesson-cta" type="button" data-action="complete">${state.completed ? "✓ Sudah mencoba (contoh)" : "Tandai sesi sudah dicoba"}</button><p class="learn-status">Makna sederhana masih menunggu telaah guru/ustaz.</p>`;
+  }
+
+  function renderGate() {
+    return `<h2 class="page-title">Ruang keluarga</h2><p class="page-lede">Bagian ini untuk Ayah, Bunda, atau pendamping.</p><section class="gate-card"><div class="gate-icon" aria-hidden="true">⌑</div><h2>Area Orang Tua</h2><p>Jawab pertanyaan sederhana sebelum membuka panduan dan pengaturan.</p><p style="font-size:14px;color:var(--screen-ink);font-weight:850">7 + 5 = ?</p><div class="answer-grid"><button type="button" data-action="gate-answer" data-answer="10">10</button><button type="button" data-action="gate-answer" data-answer="11">11</button><button type="button" data-action="gate-answer" data-answer="12">12</button><button type="button" data-action="gate-answer" data-answer="13">13</button></div></section><button class="secondary-button back-home" type="button" data-nav="home">Kembali ke beranda</button>`;
+  }
+
+  function renderParents() {
+    return `<section class="parents-hero"><span class="tiny-label">RUANG KELUARGA</span><h2>Panduan Orang Tua</h2><p>Progres adalah catatan belajar, bukan nilai anak.</p></section><div class="parent-stats"><div class="parent-stat"><b>12</b><small>⭐ bintang (contoh)</small></div><div class="parent-stat"><b>8 / 28</b><small>huruf dikenal (contoh)</small></div></div><section class="setting-card"><h3>⏳ Pengingat istirahat</h3><p>Pilih pengingat yang nyaman. 0 berarti tidak aktif.</p><div class="setting-options"><span>0 mnt</span><span>15 mnt</span><span class="active">20 mnt</span><span>30 mnt</span></div></section><section class="setting-card"><h3>🔈 Status suara</h3><p>Data suara Arab offline belum terpasang pada contoh ini. TTS perangkat bukan qari; bila belum ada suara Arab, aplikasi menjelaskan kondisi dan tidak melafalkan dengan suara Indonesia.</p><button class="secondary-button" type="button" data-action="settings-demo" style="margin-top:9px">Pengaturan TTS →</button></section><div class="privacy-foot"><b>Privasi &amp; pendampingan</b><br>Tanpa iklan · Tanpa akun · Progres tersimpan lokal. Orang tua/guru tetap mendampingi bacaan.</div><button class="secondary-button back-home" type="button" data-nav="home">← Kembali ke beranda</button>`;
+  }
+
+  function render() {
+    document.documentElement.dataset.variant = String(state.variant);
+    const variant = variants[state.variant];
+    byId("appHeader").innerHTML = appHeader();
+    byId("appNav").innerHTML = appNav();
+    const content = state.screen === "home" ? renderHome()
+      : state.screen === "path" ? renderPath()
+      : state.screen === "learn" ? renderLearn()
+      : state.screen === "parents" ? renderParents()
+      : renderGate();
+    byId("appView").innerHTML = content;
+    byId("appView").scrollTop = 0;
+    document.querySelectorAll("[data-pick]").forEach((button) => {
+      const selected = Number(button.dataset.pick) === state.variant;
+      button.setAttribute("aria-pressed", String(selected));
+      button.querySelector(".choice-state").textContent = selected ? (state.selected === state.variant ? "Dipilih" : "Dilihat") : "Varian";
+    });
+    document.querySelectorAll("[data-view]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.view === state.screen || (button.dataset.view === "gate" && state.screen === "parents")));
+    });
+    document.querySelectorAll("[data-nav]").forEach((button) => {
+      const on = button.dataset.nav === state.screen;
+      if (on) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
+    });
+    byId("previewVariant").textContent = `${String(state.variant).padStart(2, "0")} / ${variant.short}`;
+    byId("detailTitle").textContent = variant.name;
+    byId("detailLede").textContent = variant.lede;
+    byId("detailPrinciple").textContent = variant.principle;
+    byId("detailSwatches").innerHTML = variant.colors.map(([label, color]) => `<span class="swatch"><i style="--sw:${color}"></i>${label}</span>`).join("");
+    const chooseButton = byId("chooseButton");
+    chooseButton.classList.toggle("chosen", state.selected === state.variant);
+    byId("chooseText").textContent = state.selected === state.variant ? `Varian ${String(state.variant).padStart(2,"0")} dipilih` : `Pilih varian ${String(state.variant).padStart(2,"0")}`;
+    byId("selectionHelp").textContent = state.selected === state.variant ? `Siap dibahas. Balas di chat: “Pilih ${state.variant}”.` : "Pilihan ini hanya penanda di prototipe. Balas di chat dengan angka 1, 2, atau 3.";
+    document.querySelectorAll("[data-view]").forEach((button) => {
+      if (button.classList.contains("view-tab")) {
+        const isActive = button.dataset.view === state.screen || (button.dataset.view === "gate" && state.screen === "parents");
+        button.setAttribute("aria-pressed", String(isActive));
+      }
+    });
+  }
+
+  function showToast(message) {
+    const toast = byId("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function openTtsModal() {
+    byId("modalIcon").textContent = "🔈";
+    byId("modalTitle").textContent = "Suara Arab belum siap";
+    byId("modalText").textContent = "Data suara Arab offline belum tersedia pada contoh prototipe ini. Di aplikasi, pengguna dapat memasang suara Arab melalui Pengaturan TTS. Teks tidak boleh dilafalkan dengan suara Indonesia; TTS perangkat bukan bacaan qari.";
+    byId("modalBackdrop").classList.add("open");
+    byId("modalBackdrop").setAttribute("aria-hidden", "false");
+    byId("modalBackdrop").querySelector("[data-action='close-modal']").focus();
+  }
+  function closeModal() {
+    byId("modalBackdrop").classList.remove("open");
+    byId("modalBackdrop").setAttribute("aria-hidden", "true");
+  }
+
+  document.addEventListener("click", (event) => {
+    const pick = event.target.closest("[data-pick]");
+    if (pick) { state.variant = Number(pick.dataset.pick); render(); return; }
+    const view = event.target.closest("[data-view]");
+    if (view) { state.screen = view.dataset.view === "gate" ? "gate" : view.dataset.view; render(); return; }
+    const nav = event.target.closest("[data-nav]");
+    if (nav) { state.screen = nav.dataset.nav; render(); return; }
+    const action = event.target.closest("[data-action]");
+    if (!action) return;
+    switch (action.dataset.action) {
+      case "choose":
+        state.selected = state.variant;
+        render();
+        showToast(`Varian ${state.variant} ditandai untuk diskusi.`);
+        break;
+      case "tts": openTtsModal(); break;
+      case "close-modal": closeModal(); break;
+      case "settings-demo": closeModal(); showToast("Pratinjau saja — di aplikasi nyata ini membuka Pengaturan TTS Android."); break;
+      case "parent-gate": state.screen = "gate"; render(); break;
+      case "gate-answer":
+        if (action.dataset.answer === "12") { state.screen = "parents"; render(); }
+        else showToast("Belum tepat. Coba lagi bersama Ayah atau Bunda.");
+        break;
+      case "complete":
+        state.completed = true;
+        render();
+        showToast("Ditandai sebagai contoh saja — progres tidak disimpan.");
+        break;
+    }
+  });
+  byId("modalBackdrop").addEventListener("click", (event) => { if (event.target === byId("modalBackdrop")) closeModal(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModal(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -79,6 +79,7 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
     private var status: Status = Status(State.INITIALIZING, message = "Menyiapkan mesin TTS…")
 
     private var pendingArabic: String? = null
+    private var pendingArabicRepeat: Int = 1
     private var pendingChunk: Pair<String, String>? = null   // (glyph, name)
     private var pendingIndonesian: String? = null
 
@@ -94,7 +95,13 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
         if (released) return
         if (status != TextToSpeech.SUCCESS) {                    // D10
             ready = false
-            update(Status(State.ERROR, message = "Mesin TTS tidak tersedia. Pasang/pilih mesin TTS di pengaturan."))
+            pendingArabic = null
+            pendingArabicRepeat = 1
+            pendingChunk = null
+            pendingIndonesian = null
+            val message = "Mesin TTS tidak tersedia. Pasang/pilih mesin TTS di pengaturan."
+            update(Status(State.ERROR, message = message))
+            main.post { listener?.onError(message) }
             return
         }
         ready = true
@@ -122,8 +129,16 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
         applyArabicVoice()
         // Permintaan yang diantrekan sebelum onInit SUCCESS (D7) dijalankan berurutan.
         val ok = arabicVoice != null
-        pendingArabic?.let { pendingArabic = null; if (ok) speakNow(it) }
-        pendingChunk?.let { (g, n) -> pendingChunk = null; if (ok) speakNowChunk(g, n) }
+        pendingArabic?.let { text ->
+            val times = pendingArabicRepeat
+            pendingArabic = null
+            pendingArabicRepeat = 1
+            if (ok) speakNow(text, times) else tellMissingVoice()
+        }
+        pendingChunk?.let { (g, n) ->
+            pendingChunk = null
+            if (ok) speakNowChunk(g, n) else tellMissingVoice()
+        }
         pendingIndonesian?.let { pendingIndonesian = null; speakNowIndonesian(it) }
     }
 
@@ -143,6 +158,9 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
         val (voice, onlyNetwork) = evaluateArabicVoice(runCatching { t.voices }.getOrNull())
         arabicVoice = voice
         networkOnly = onlyNetwork
+        arabicMissingData = runCatching {
+            t.isLanguageAvailable(Locale("ar")) == TextToSpeech.LANG_MISSING_DATA
+        }.getOrDefault(false)
         val v = voice
         if (v == null) {
             update(noArabicStatus())
@@ -150,7 +168,7 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
         }
         t.setLanguage(v.locale)                                  // D11: locale dulu …
         runCatching { t.voice = v }                              // … lalu voice (D4)
-        t.setSpeechRate(ARABIC_RATE)
+        t.setSpeechRate(safeRate(ARABIC_RATE))
         update(okStatus())
         return true
     }
@@ -165,7 +183,11 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
 
     fun speakArabic(text: String) {
         if (released) return
-        if (!ready) { pendingArabic = text; return }             // D7: antre sampai onInit
+        if (!ready) {                                           // D7: antre sampai onInit
+            pendingArabic = text
+            pendingArabicRepeat = 1
+            return
+        }
         if (arabicVoice == null) {                               // D13: jangan baca dengan locale default
             update(noArabicStatus())
             tellMissingVoice()
@@ -174,13 +196,32 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
         speakNow(text)
     }
 
-    private fun speakNow(text: String) {
+    /** Baca teks Arab berulang [times] kali: ucapan pertama QUEUE_FLUSH, sisanya QUEUE_ADD. */
+    fun speakArabicRepeated(text: String, times: Int) {
+        if (released || times <= 0) return
+        if (!ready) {                                           // D7: antre sampai onInit
+            pendingArabic = text
+            pendingArabicRepeat = times
+            return
+        }
+        if (arabicVoice == null) {                               // D13: tanpa voice Arab jangan baca
+            update(noArabicStatus())
+            tellMissingVoice()
+            return
+        }
+        speakNow(text, times)
+    }
+
+    private fun speakNow(text: String, times: Int = 1) {
         val t = tts ?: return
         val v = arabicVoice ?: return
         t.setLanguage(v.locale)
         runCatching { t.voice = v }                              // D4: voice Arab eksplisit tiap kali
-        t.setSpeechRate(ARABIC_RATE)                             // D11: setelah voice/locale
-        t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "qa-ar-" + UUID.randomUUID())
+        t.setSpeechRate(safeRate(ARABIC_RATE))                   // D11: setelah voice/locale
+        for (i in 0 until times) {
+            val mode = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            t.speak(text, mode, null, "qa-ar-" + UUID.randomUUID())
+        }
     }
 
     fun speakIndonesian(text: String) {
@@ -192,7 +233,7 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
     private fun speakNowIndonesian(text: String) {
         val t = tts ?: return
         t.setLanguage(Locale("id", "ID"))
-        t.setSpeechRate(0.95f)
+        t.setSpeechRate(safeRate(0.95f))
         t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "qa-id-" + UUID.randomUUID())
     }
 
@@ -213,11 +254,11 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
         val v = arabicVoice ?: return
         t.setLanguage(v.locale)
         runCatching { t.voice = v }
-        t.setSpeechRate(0.7f)
+        t.setSpeechRate(safeRate(0.7f))
         t.speak(glyph, TextToSpeech.QUEUE_FLUSH, null, "qa-letter-ar-" + UUID.randomUUID())
         // Nama huruf (Indonesia) disisipkan setelah glyph — sama seperti perilaku v0.2.0.
         t.setLanguage(Locale("id", "ID"))
-        t.setSpeechRate(0.95f)
+        t.setSpeechRate(safeRate(0.95f))
         t.speak(name, TextToSpeech.QUEUE_ADD, null, "qa-letter-id-" + UUID.randomUUID())
     }
 
@@ -252,8 +293,11 @@ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
 
     private fun update(s: Status) {
         status = s
-        listener?.onStatus(s)
+        main.post { listener?.onStatus(s) }
     }
+
+    /** Jaga speech rate tetap di atas batas bawah yang masih terdengar jelas. */
+    private fun safeRate(rate: Float): Float = rate.coerceAtLeast(MIN_SAFE_RATE)
 
     fun currentStatus(): Status = status
 

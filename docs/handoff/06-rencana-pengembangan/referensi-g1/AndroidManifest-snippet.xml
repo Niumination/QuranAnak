@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SNIPPET G1 — D1/D2: deklarasi <queries> untuk TTS.
+  Salin blok <queries> ke app/src/main/AndroidManifest.xml SEBAGAI ANAK LANGSUNG <manifest>
+  (di luar <application>). Tanpa ini, sejak Android 11 (API 30) aplikasi TIDAK bisa mem-bind
+  ke layanan TTS → gejala: tidak ada suara / jatuh ke pelafalan default.
+
+  PENTING (D2): JANGAN hanya menulis package com.google.android.tts — sebagian perangkat
+  memakai mesin lain (Samsung, Xiaomi, Vocalizer, dsb). Pakai deklarasi intent di bawah
+  (menemukan SEMUA mesin TTS yang memasang intent TTS_SERVICE).
+-->
+<queries>
+    <intent>
+        <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
+</queries>
+
+<!--
+  Cek setelah merge (setelah ./gradlew assembleDebug):
+    aapt dump xmltree app/build/outputs/apk/debug/app-debug.apk AndroidManifest.xml | grep -A3 -i queries
+  atau:
+    grep -R "TTS_SERVICE" app/build/intermediates/merged_manifest*/debug/ 2>/dev/null
+
+  Catatan: <queries> hanya relevan untuk targetSdk ≥ 30 (sekarang 36 setelah bump) — jadi ini
+  memang jalur yang wajib dipasang.
+-->

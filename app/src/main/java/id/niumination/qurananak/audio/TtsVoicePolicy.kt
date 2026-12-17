@@ -22,7 +22,8 @@ object TtsVoicePolicy {
     /**
      * Pilih indeks kandidat voice Arab terbaik dari daftar paralel
      * (localeTag, quality, needsNetwork). Aturan: hanya locale bahasa "ar";
-     * offline diutamakan (D5); urut preferensi ar-SA → ar-EG → ar-XA → locale Arab lain (D3);
+     * HANYA voice offline yang boleh terpilih (D5) — bila semua butuh jaringan, -1;
+     * urut preferensi ar-SA → ar-EG → ar-XA → locale Arab lain (D3);
      * kualitas tertinggi dulu; seri → tag lebih kecil (deterministik). -1 bila tidak ada.
      */
     fun pickIndex(localeTags: List<String>, qualities: List<Int>, needsNetwork: List<Boolean>): Int {
@@ -32,7 +33,8 @@ object TtsVoicePolicy {
             tag == "ar" || tag.startsWith("ar-") || tag.startsWith("ar_")
         }
         if (arabic.isEmpty()) return -1
-        val pool = arabic.filter { !needsNetwork[it] }.ifEmpty { arabic }
+        val pool = arabic.filter { !needsNetwork[it] }
+        if (pool.isEmpty()) return -1                              // D5: TTS online tidak pernah dipakai
         return pool.sortedWith(
             compareBy(
                 { i -> CANDIDATE_TAGS.indexOfFirst { it.equals(localeTags[i], ignoreCase = true) }.let { if (it == -1) Int.MAX_VALUE else it } },

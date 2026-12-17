@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="id.niumination.qurananak.ContentTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-17T08:36:19" hostname="e2b.local" time="0.12">
+  <properties/>
+  <testcase name="surah_ayahCounts" classname="id.niumination.qurananak.ContentTest" time="0.051"/>
+  <testcase name="letters_are28AndUnique" classname="id.niumination.qurananak.ContentTest" time="0.041"/>
+  <testcase name="everyQuizHasValidAnswerKey" classname="id.niumination.qurananak.ContentTest" time="0.015"/>
+  <testcase name="hiddenText_hidesTailWords" classname="id.niumination.qurananak.ContentTest" time="0.0"/>
+  <testcase name="quizCoverage_isAtLeastSixtyPercent" classname="id.niumination.qurananak.ContentTest" time="0.002"/>
+  <testcase name="everyAyahHasTextAndChunksInsideText" classname="id.niumination.qurananak.ContentTest" time="0.004"/>
+  <testcase name="juz30_isInMushafOrderAndAlIkhlasNotDuplicated" classname="id.niumination.qurananak.ContentTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

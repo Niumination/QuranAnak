@@ -1,0 +1,803 @@
+From 867c36a691ec3775bbb9d6a6915849ddc86e9a5e Mon Sep 17 00:00:00 2001
+From: Arena patch <arena@local>
+Date: Wed, 16 Dec 2026 10:03:26 +0000
+Subject: [PATCH] =?UTF-8?q?fix(tts):=20v0.2.1=20=E2=80=94=20<queries>=20TT?=
+ =?UTF-8?q?S=5FSERVICE,=20TtsHelper=20v2=20(state=20machine,=20antrean=20o?=
+ =?UTF-8?q?nInit,=20refresh=20onResume,=20tanpa=20fallback=20diam-diam),?=
+ =?UTF-8?q?=20TtsVoicePolicy=20+=209=20unit=20test,=20allowBackup=3Dfalse,?=
+ =?UTF-8?q?=20versi=200.2.1/3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ README.md                                     |   2 +-
+ app/build.gradle.kts                          |   4 +-
+ app/src/main/AndroidManifest.xml              |  15 +-
+ .../niumination/qurananak/audio/TtsHelper.kt  | 326 +++++++++++++++---
+ .../qurananak/audio/TtsVoicePolicy.kt         |  44 +++
+ .../qurananak/ui/LearningScreens.kt           |   9 +-
+ .../niumination/qurananak/ui/QuranAnakApp.kt  |  57 ++-
+ .../qurananak/audio/TtsVoicePolicyTest.kt     |  83 +++++
+ docs/TESTING-ON-DEVICE.md                     |   4 +-
+ .../privacy-site/kebijakan-privasi/index.html |   7 +
+ scripts/release-v0.2.0.sh                     |  19 +-
+ 11 files changed, 491 insertions(+), 79 deletions(-)
+ create mode 100644 app/src/main/java/id/niumination/qurananak/audio/TtsVoicePolicy.kt
+ create mode 100644 app/src/test/java/id/niumination/qurananak/audio/TtsVoicePolicyTest.kt
+
+diff --git a/README.md b/README.md
+index bc0eb90..d34ea44 100644
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,7 @@ dokumen berbeda, dokumen itu yang benar.
+ - Keputusan fondasi v0.1: [`docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md`](docs/superpowers/specs/2026-12-14-qurananak-fondasi-design.md)
+ - Status build: [`docs/BUILD-STATUS.md`](docs/BUILD-STATUS.md)
+ 
+-- Package: `id.niumination.qurananak` · Kotlin + Jetpack Compose · minSdk 24 · targetSdk 34
++- Package: `id.niumination.qurananak` · Kotlin + Jetpack Compose · minSdk 24 · targetSdk 36
+ - v0.2.0 (code 2): tanpa iklan, tanpa akun, progres lokal (Room + SharedPreferences).
+   Internet hanya untuk mengunduh audio qari bila `AUDIO_BASE_URL` diisi; tanpa itu
+   aplikasi berjalan offline dengan TTS perangkat.
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index 53e3e2e..63387e6 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -22,8 +22,8 @@ android {
+         applicationId = "id.niumination.qurananak"
+         minSdk = 24
+         targetSdk = 36
+-        versionCode = 2
+-        versionName = "0.2.0"
++        versionCode = 3
++        versionName = "0.2.1"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+         // Kosong = mode offline murni. Isi dengan URL HTTPS hosting audio qari berlisensi
+         // (mis. https://cdn.contoh.id/qurananak/audio/) untuk download on-demand.
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 7c26353..20cc9b7 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -10,8 +10,21 @@
+          dikirim ke mana pun: tidak ada akun, analitik, atau iklan. -->
+     <uses-permission android:name="android.permission.INTERNET" />
+ 
++    <!-- D1/D2 (Android 11+, targetSdk 36): tanpa <queries> ini aplikasi TIDAK bisa
++         me-bind ke layanan TTS perangkat (TextToSpeech.OnInitListener tidak pernah
++         dipanggil / suara Arab tidak pernah terdeteksi). Sengaja memakai <intent>
++         (bukan nama package) agar semua mesin TTS ditemukan — Google, Samsung, Xiaomi, dsb. -->
++    <queries>
++        <intent>
++            <action android:name="android.intent.action.TTS_SERVICE" />
++        </intent>
++    </queries>
++
++    <!-- allowBackup=false: rekaman suara anak (filesDir/recordings) dan progres TIDAK boleh
++         ikut auto-backup Google — kebijakan privasi menjanjikan data tetap di perangkat. -->
+     <application
+-        android:allowBackup="true"
++        android:allowBackup="false"
++        android:fullBackupContent="false"
+         android:icon="@drawable/ic_launcher"
+         android:label="QuranAnak"
+         android:supportsRtl="true"
+diff --git a/app/src/main/java/id/niumination/qurananak/audio/TtsHelper.kt b/app/src/main/java/id/niumination/qurananak/audio/TtsHelper.kt
+index f5ae06a..6e7cd6a 100644
+--- a/app/src/main/java/id/niumination/qurananak/audio/TtsHelper.kt
++++ b/app/src/main/java/id/niumination/qurananak/audio/TtsHelper.kt
+@@ -3,98 +3,322 @@
+ // dipakai bila audio qari belum tersedia. Kualitas TTS Arab SEPENUHNYA bergantung
+ // pada data suara Arab yang terpasang di mesin TTS HP: tanpa data itu, teks Arab
+ // dibaca dengan pelafalan yang salah. UI menampilkan peringatan + tombol pasang.
++//
++// v0.2.1 (G1) — perubahan terhadap 2e19b9b:
++//   D1/D2  <queries> TTS_SERVICE ada di AndroidManifest.xml (wajib sejak Android 11)
++//   D3     kandidat locale: ar-SA → ar-EG → ar-XA → Arab lain; kualitas tertinggi dulu
++//   D4     pilih lewat getVoices() + setVoice() (bukan setLanguage() saja)
++//   D5     HANYA voice offline yang dipakai (voice ber-jaringan tidak pernah dipakai —
++//          aplikasi tidak mengirim teks ke layanan TTS online; privasi + tanpa internet)
++//   D6     refresh() dipanggil saat app kembali ke depan (LifecycleEventObserver di UI)
++//   D7     speak* MENUNGGU onInit SUCCESS: permintaan diantrekan, tidak ada race
++//   D8     UtteranceProgressListener → callback ke main thread (status "sedang bicara")
++//   D9     shutdown() selalu memanggil tts.shutdown(), juga saat onInit belum selesai
++//   D10    onInit != SUCCESS → state ERROR + pesan + tombol pengaturan (bukan diam)
++//   D11    setLanguage/setVoice SEBELUM setSpeechRate
++//   D13    TIDAK ADA fallback diam-diam: tanpa voice Arab, teks Arab TIDAK dibacakan
++//          dengan locale default (di v0.2.0 bisa terbaca dengan pelafalan Indonesia)
+ package id.niumination.qurananak.audio
+ 
+ import android.content.Context
++import android.content.Intent
++import android.os.Handler
++import android.os.Looper
++import android.provider.Settings
+ import android.speech.tts.TextToSpeech
++import android.speech.tts.UtteranceProgressListener
+ import android.speech.tts.Voice
+ import java.util.Locale
++import java.util.UUID
+ 
+ class TtsHelper(context: Context) : TextToSpeech.OnInitListener {
+-    private val tts: TextToSpeech = TextToSpeech(context.applicationContext, this)
++
++    enum class State { INITIALIZING, READY_AR, READY_NO_ARABIC_VOICE, ERROR, SHUTDOWN }
++
++    data class Status(
++        val state: State,
++        val engine: String? = null,
++        val voiceName: String? = null,
++        val voiceLocale: String? = null,
++        val needsNetwork: Boolean? = null,
++        val message: String = "",
++    )
++
++    interface Listener {
++        fun onStatus(status: Status)
++        fun onSpeakingChanged(speaking: Boolean)
++        fun onError(message: String)
++    }
++
++    /** Semua callback dikirim di main thread (dipasang UI di DisposableEffect). */
++    var listener: Listener? = null
++
++    private val main = Handler(Looper.getMainLooper())
++
++    @Volatile
++    private var tts: TextToSpeech? = null
+ 
+     @Volatile
+     private var ready: Boolean = false
+ 
+-    /** Suara Arab terpilih, null bila tidak ada suara Arab sama sekali. */
++    @Volatile
++    private var released: Boolean = false
++
++    /** Suara Arab terpilih (offline), null bila tidak ada suara Arab offline. */
+     @Volatile
+     private var arabicVoice: Voice? = null
+ 
++    /** true bila voice Arab ADA tetapi SEMUANYA butuh jaringan (tidak dipakai — D5). */
++    @Volatile
++    private var networkOnly: Boolean = false
++
+     @Volatile
+     private var arabicMissingData: Boolean = false
+ 
++    @Volatile
++    private var status: Status = Status(State.INITIALIZING, message = "Menyiapkan mesin TTS…")
++
++    private var pendingArabic: String? = null
++    private var pendingChunk: Pair<String, String>? = null   // (glyph, name)
++    private var pendingIndonesian: String? = null
++
++    init {
++        // Konstruktor tetap memulai TTS seperti v0.2.0; perbedaan: onInit gagal tidak
++        // lagi diam (D10) dan semua speak* menunggu onInit SUCCESS (D7).
++        tts = TextToSpeech(context.applicationContext, this)
++    }
++
++    // ------------------------------------------------------------------ init
++
+     override fun onInit(status: Int) {
+-        ready = status == TextToSpeech.SUCCESS
+-        if (!ready) return
+-        tts.setSpeechRate(0.78f)
+-        tts.setPitch(1.0f)
+-        pickArabicVoice()
++        if (released) return
++        if (status != TextToSpeech.SUCCESS) {                    // D10
++            ready = false
++            update(Status(State.ERROR, message = "Mesin TTS tidak tersedia. Pasang/pilih mesin TTS di pengaturan."))
++            return
++        }
++        ready = true
++        val t = tts ?: return
++        runCatching {
++            t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {   // D8
++                override fun onStart(utteranceId: String?) {
++                    main.post { listener?.onSpeakingChanged(true) }
++                }
++
++                override fun onDone(utteranceId: String?) {
++                    main.post { listener?.onSpeakingChanged(false) }
++                }
++
++                @Deprecated("Deprecated in Java")
++                override fun onError(utteranceId: String?) {
++                    main.post { onUtteranceError() }
++                }
++
++                override fun onError(utteranceId: String?, errorCode: Int) {
++                    main.post { onUtteranceError() }
++                }
++            })
++        }
++        applyArabicVoice()
++        // Permintaan yang diantrekan sebelum onInit SUCCESS (D7) dijalankan berurutan.
++        val ok = arabicVoice != null
++        pendingArabic?.let { pendingArabic = null; if (ok) speakNow(it) }
++        pendingChunk?.let { (g, n) -> pendingChunk = null; if (ok) speakNowChunk(g, n) }
++        pendingIndonesian?.let { pendingIndonesian = null; speakNowIndonesian(it) }
++    }
++
++    private fun onUtteranceError() {
++        listener?.onSpeakingChanged(false)
++        listener?.onError("Gagal membacakan. Coba tekan lagi atau periksa mesin TTS di pengaturan.")
+     }
+ 
++    // ----------------------------------------------------- pemilihan voice
++
+     /**
+-     * Pilih suara Arab terbaik yang ada di perangkat: utamakan ar-SA, lalu ar-EG,
+-     * lalu suara Arab lain yang tidak butuh jaringan. Tanpa data suara Arab,
+-     * teks Arab akan dibaca dengan pelafalan Indonesia yang keliru.
++     * Baca ulang getVoices(), pilih voice Arab terbaik, terapkan SEBELUM speechRate (D11).
++     * @return true bila voice Arab offline berhasil dipasang.
+      */
+-    private fun pickArabicVoice() {
+-        val voices = runCatching { tts.voices }.getOrNull().orEmpty()
+-        val arabic = voices.filter { it.locale.language == "ar" && !it.isNetworkConnectionRequired }
+-        arabicVoice = arabic.firstOrNull { it.locale.country == "SA" }
+-            ?: arabic.firstOrNull { it.locale.country == "EG" }
+-            ?: arabic.firstOrNull()
+-        arabicVoice?.let { runCatching { tts.voice = it } }
+-        arabicMissingData = runCatching { tts.isLanguageAvailable(Locale("ar")) }
+-            .getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED) == TextToSpeech.LANG_MISSING_DATA
+-    }
+-
+-    /** Ada suara Arab terpasang? Bila false, UI menampilkan tombol pasang suara. */
+-    fun arabicVoiceAvailable(): Boolean = arabicVoice != null
++    private fun applyArabicVoice(): Boolean {
++        val t = tts ?: return false
++        val (voice, onlyNetwork) = evaluateArabicVoice(runCatching { t.voices }.getOrNull())
++        arabicVoice = voice
++        networkOnly = onlyNetwork
++        val v = voice
++        if (v == null) {
++            update(noArabicStatus())
++            return false
++        }
++        t.setLanguage(v.locale)                                  // D11: locale dulu …
++        runCatching { t.voice = v }                              // … lalu voice (D4)
++        t.setSpeechRate(ARABIC_RATE)
++        update(okStatus())
++        return true
++    }
+ 
+-    /** Nama suara Arab yang dipakai, untuk ditampilkan di dasbor orang tua. */
+-    fun arabicVoiceName(): String? = arabicVoice?.let { "${it.name} (${it.locale})" }
++    /** D6 — dipanggil saat aplikasi kembali ke depan (setelah user memasang data suara Arab). */
++    fun refresh() {
++        if (!ready || released) return
++        applyArabicVoice()
++    }
+ 
+-    /** True bila mesin TTS melaporkan data suara Arab belum terpasang. */
+-    fun arabicMissingData(): Boolean = arabicMissingData
++    // ---------------------------------------------------------------- bicara
+ 
+-    private fun speakWith(text: String, locale: Locale, queueMode: Int, id: String) {
+-        if (!ready) return
+-        tts.language = locale
+-        tts.speak(text, queueMode, null, id)
++    fun speakArabic(text: String) {
++        if (released) return
++        if (!ready) { pendingArabic = text; return }             // D7: antre sampai onInit
++        if (arabicVoice == null) {                               // D13: jangan baca dengan locale default
++            update(noArabicStatus())
++            tellMissingVoice()
++            return
++        }
++        speakNow(text)
+     }
+ 
+-    fun speakArabic(text: String) {
+-        if (!ready) return
+-        val voice = arabicVoice
+-        if (voice != null) runCatching { tts.voice = voice }
+-        tts.setSpeechRate(0.78f)
+-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "qa-ar")
++    private fun speakNow(text: String) {
++        val t = tts ?: return
++        val v = arabicVoice ?: return
++        t.setLanguage(v.locale)
++        runCatching { t.voice = v }                              // D4: voice Arab eksplisit tiap kali
++        t.setSpeechRate(ARABIC_RATE)                             // D11: setelah voice/locale
++        t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "qa-ar-" + UUID.randomUUID())
+     }
+ 
+     fun speakIndonesian(text: String) {
+-        if (!ready) return
+-        tts.setSpeechRate(0.95f)
+-        speakWith(text, Locale("id", "ID"), TextToSpeech.QUEUE_FLUSH, "qa-id")
++        if (released) return
++        if (!ready) { pendingIndonesian = text; return }
++        speakNowIndonesian(text)
++    }
++
++    private fun speakNowIndonesian(text: String) {
++        val t = tts ?: return
++        t.setLanguage(Locale("id", "ID"))
++        t.setSpeechRate(0.95f)
++        t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "qa-id-" + UUID.randomUUID())
+     }
+ 
+     /** Sebutan huruf Arab lalu namanya dalam Bahasa Indonesia. */
+     fun speakLetter(glyph: String, name: String) {
+-        if (!ready) return
+-        arabicVoice?.let { runCatching { tts.voice = it } }
+-        tts.setSpeechRate(0.7f)
+-        tts.speak(glyph, TextToSpeech.QUEUE_FLUSH, null, "qa-letter-ar")
+-        tts.setSpeechRate(0.95f)
+-        tts.language = Locale("id", "ID")
+-        tts.speak(name, TextToSpeech.QUEUE_ADD, null, "qa-letter-id")
++        if (released) return
++        if (!ready) { pendingChunk = glyph to name; return }
++        if (arabicVoice == null) {                               // D13: tanpa voice Arab, jangan baca glyph
++            update(noArabicStatus())
++            tellMissingVoice()
++            return
++        }
++        speakNowChunk(glyph, name)
++    }
++
++    private fun speakNowChunk(glyph: String, name: String) {
++        val t = tts ?: return
++        val v = arabicVoice ?: return
++        t.setLanguage(v.locale)
++        runCatching { t.voice = v }
++        t.setSpeechRate(0.7f)
++        t.speak(glyph, TextToSpeech.QUEUE_FLUSH, null, "qa-letter-ar-" + UUID.randomUUID())
++        // Nama huruf (Indonesia) disisipkan setelah glyph — sama seperti perilaku v0.2.0.
++        t.setLanguage(Locale("id", "ID"))
++        t.setSpeechRate(0.95f)
++        t.speak(name, TextToSpeech.QUEUE_ADD, null, "qa-letter-id-" + UUID.randomUUID())
+     }
+ 
++    private fun tellMissingVoice() {
++        val msg = if (networkOnly)
++            "Suara Arab di HP ini hanya tersedia online dan aplikasi tidak memakai TTS online — pasang data suara Arab offline."
++        else "Pasang dulu data suara Arab (tombol \uD83D\uDD08 Pasang Suara Arab)."
++        main.post { listener?.onError(msg) }
++    }
++
++    // ------------------------------------------------------------ status/aksen
++
++    private fun okStatus(): Status {
++        val v = arabicVoice ?: return noArabicStatus()
++        return Status(
++            state = State.READY_AR,
++            engine = runCatching { tts?.defaultEngine }.getOrNull(),
++            voiceName = v.name,
++            voiceLocale = v.locale.toLanguageTag(),
++            needsNetwork = v.isNetworkConnectionRequired,
++            message = "Suara Arab siap",
++        )
++    }
++
++    private fun noArabicStatus(): Status = Status(
++        state = State.READY_NO_ARABIC_VOICE,
++        engine = runCatching { tts?.defaultEngine }.getOrNull(),
++        message = if (networkOnly)
++            "Suara Arab hanya tersedia secara online di mesin TTS ini. Pasang data suara Arab offline di pengaturan TTS."
++        else "Belum ada suara Arab di mesin TTS perangkat. Pasang data suara Arab.",
++    )
++
++    private fun update(s: Status) {
++        status = s
++        listener?.onStatus(s)
++    }
++
++    fun currentStatus(): Status = status
++
++    /** Ada suara Arab offline terpasang yang bisa dipakai? Bila false → UI menampilkan tombol pasang. */
++    fun arabicVoiceAvailable(): Boolean = arabicVoice != null
++
++    /** True bila voice Arab ADA tetapi semuanya butuh jaringan (tidak dipakai — D5). */
++    fun arabicNetworkOnly(): Boolean = arabicVoice == null && networkOnly
++
++    /** Nama suara Arab yang dipakai, untuk ditampilkan di dasbor orang tua. */
++    fun arabicVoiceName(): String? = arabicVoice?.let { "${it.name} (${it.locale})" }
++
++    /** True bila mesin TTS melaporkan data suara Arab belum terpasang. */
++    fun arabicMissingData(): Boolean = arabicMissingData
++
+     fun stop() {
+-        if (ready) tts.stop()
++        runCatching { tts?.stop() }
++        main.post { listener?.onSpeakingChanged(false) }
+     }
+ 
++    /** D9 — selalu memanggil shutdown(), juga bila onInit belum/tidak pernah SUCCESS. */
+     fun shutdown() {
+-        if (ready) {
+-            tts.stop()
+-            tts.shutdown()
++        released = true
++        ready = false
++        runCatching { tts?.stop() }
++        runCatching { tts?.shutdown() }
++        tts = null
++        status = Status(State.SHUTDOWN, message = "TTS dimatikan")
++    }
++
++    /** Pengaturan TTS: intent resmi ACTION_INSTALL_TTS_DATA dulu, lalu Settings (D10). */
++    fun openTtsSettings(context: Context) {
++        val candidates = listOf(
++            Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
++            Intent("com.android.settings.TTS_SETTINGS"),
++            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
++            Intent(Settings.ACTION_SETTINGS),
++        )
++        for (i in candidates) {
++            try {
++                context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
++                return
++            } catch (_: Exception) { /* coba berikutnya */ }
+         }
++        listener?.onError("Buka: Pengaturan → Aksesibilitas → Text-to-speech → pasang data suara Arab.")
++    }
++
++    companion object {
++        const val ARABIC_RATE = 0.78f
++        const val MIN_SAFE_RATE = 0.60f
++    }
++
++    /**
++     * Petakan daftar Voice Android → (voice terpilih, hanyaJaringan).
++     * Logika inti ada di [TtsVoicePolicy] (murni, bisa diuji tanpa android.jar).
++     */
++    private fun evaluateArabicVoice(voices: Collection<Voice>?): Pair<Voice?, Boolean> {
++        val arabic = voices.orEmpty().filter { it.locale.language == "ar" }
++        if (arabic.isEmpty()) return null to false
++        val tags = arabic.map { it.locale.toLanguageTag() }
++        val quality = arabic.map { it.quality }
++        val net = arabic.map { it.isNetworkConnectionRequired }
++        if (TtsVoicePolicy.policy(tags, net) != TtsVoicePolicy.Result.OK) return null to true
++        val idx = TtsVoicePolicy.pickIndex(tags, quality, net)
++        val v = arabic.getOrNull(idx) ?: return null to true
++        return if (v.isNetworkConnectionRequired) null to true else v to false
+     }
+ }
+diff --git a/app/src/main/java/id/niumination/qurananak/audio/TtsVoicePolicy.kt b/app/src/main/java/id/niumination/qurananak/audio/TtsVoicePolicy.kt
+new file mode 100644
+index 0000000..e5dff99
+--- /dev/null
++++ b/app/src/main/java/id/niumination/qurananak/audio/TtsVoicePolicy.kt
+@@ -0,0 +1,44 @@
++// file: TtsVoicePolicy.kt — logika MURNI pemilihan voice Arab (tanpa tipe Android).
++// Dipisah dari TtsHelper agar bisa diuji unit test JVM biasa (TtsVoicePolicyTest).
++package id.niumination.qurananak.audio
++
++object TtsVoicePolicy {
++
++    enum class Result { OK, NONE_WITH_OFFLINE, NONE_AT_ALL }
++
++    /** Urutan preferensi locale Arab (D3): ar-SA → ar-EG → ar-XA → Arab lain. */
++    val CANDIDATE_TAGS: List<String> = listOf("ar-sa", "ar-eg", "ar-xa")
++
++    /**
++     * D5 — apakah kandidat voice Arab layak dipakai: harus ada minimal satu yang offline.
++     * Aplikasi tidak pernah memakai voice ber-jaringan (tidak mengirim teks ke TTS online).
++     */
++    fun policy(candidateLocales: List<String>, needsNetwork: List<Boolean>): Result {
++        if (candidateLocales.isEmpty()) return Result.NONE_AT_ALL
++        if (candidateLocales.size != needsNetwork.size) return Result.NONE_WITH_OFFLINE
++        return if (needsNetwork.any { !it }) Result.OK else Result.NONE_WITH_OFFLINE
++    }
++
++    /**
++     * Pilih indeks kandidat voice Arab terbaik dari daftar paralel
++     * (localeTag, quality, needsNetwork). Aturan: hanya locale bahasa "ar";
++     * offline diutamakan (D5); urut preferensi ar-SA → ar-EG → ar-XA → locale Arab lain (D3);
++     * kualitas tertinggi dulu; seri → tag lebih kecil (deterministik). -1 bila tidak ada.
++     */
++    fun pickIndex(localeTags: List<String>, qualities: List<Int>, needsNetwork: List<Boolean>): Int {
++        if (localeTags.isEmpty() || localeTags.size != qualities.size || localeTags.size != needsNetwork.size) return -1
++        val arabic = localeTags.indices.filter { i ->
++            val tag = localeTags[i].lowercase()
++            tag == "ar" || tag.startsWith("ar-") || tag.startsWith("ar_")
++        }
++        if (arabic.isEmpty()) return -1
++        val pool = arabic.filter { !needsNetwork[it] }.ifEmpty { arabic }
++        return pool.sortedWith(
++            compareBy(
++                { i -> CANDIDATE_TAGS.indexOfFirst { it.equals(localeTags[i], ignoreCase = true) }.let { if (it == -1) Int.MAX_VALUE else it } },
++                { i -> -qualities[i] },
++                { i -> localeTags[i].lowercase() },
++            )
++        ).first()
++    }
++}
+diff --git a/app/src/main/java/id/niumination/qurananak/ui/LearningScreens.kt b/app/src/main/java/id/niumination/qurananak/ui/LearningScreens.kt
+index 16a5f90..4e06be9 100644
+--- a/app/src/main/java/id/niumination/qurananak/ui/LearningScreens.kt
++++ b/app/src/main/java/id/niumination/qurananak/ui/LearningScreens.kt
+@@ -2,9 +2,7 @@
+ package id.niumination.qurananak.ui
+ 
+ import android.Manifest
+-import android.content.Intent
+ import android.content.pm.PackageManager
+-import android.speech.tts.TextToSpeech
+ import androidx.activity.compose.rememberLauncherForActivityResult
+ import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.compose.foundation.background
+@@ -303,12 +301,15 @@ fun ListenRepeatScreen(
+                     if (ayahFile == null && !tts.arabicVoiceAvailable()) {
+                         Spacer(Modifier.height(8.dp))
+                         Text(
+-                            "Data suara Arab belum terpasang di HP ini, jadi TTS akan melafalkan dengan pelafalan yang keliru.",
++                            if (tts.arabicNetworkOnly())
++                                "Suara Arab di HP ini hanya tersedia online. Aplikasi tidak memakai TTS online, jadi tombol dengar ayat belum bisa bersuara sampai data suara Arab offline dipasang."
++                            else
++                                "Data suara Arab belum terpasang di HP ini. Selama belum dipasang, tombol dengar ayat menampilkan pesan — teks Arab TIDAK akan dibacakan dengan pelafalan Indonesia yang keliru.",
+                             fontSize = 12.sp, color = Color(0xFFB91C1C), lineHeight = 17.sp,
+                         )
+                         Spacer(Modifier.height(6.dp))
+                         BigButton("🔈 Pasang Suara Arab", bg = Color(0xFFF59E0B)) {
+-                            runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
++                            tts.openTtsSettings(context)
+                         }
+                     }
+                 }
+diff --git a/app/src/main/java/id/niumination/qurananak/ui/QuranAnakApp.kt b/app/src/main/java/id/niumination/qurananak/ui/QuranAnakApp.kt
+index a9b04b2..c950213 100644
+--- a/app/src/main/java/id/niumination/qurananak/ui/QuranAnakApp.kt
++++ b/app/src/main/java/id/niumination/qurananak/ui/QuranAnakApp.kt
+@@ -3,9 +3,7 @@ package id.niumination.qurananak.ui
+ 
+ import android.app.Activity
+ import android.Manifest
+-import android.content.Intent
+ import android.content.pm.PackageManager
+-import android.speech.tts.TextToSpeech
+ import androidx.activity.compose.BackHandler
+ import androidx.activity.compose.rememberLauncherForActivityResult
+ import androidx.activity.result.contract.ActivityResultContracts
+@@ -59,6 +57,7 @@ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+ import androidx.core.content.ContextCompat
+ import androidx.lifecycle.Lifecycle
++import androidx.lifecycle.LifecycleEventObserver
+ import androidx.lifecycle.repeatOnLifecycle
+ import id.niumination.qurananak.BuildConfig
+ import id.niumination.qurananak.audio.AudioRepository
+@@ -111,6 +110,27 @@ fun QuranAnakApp() {
+             if (recorder.isRecording) recorder.stop()
+         }
+     }
++    // v0.2.1 (G1) — D6: saat aplikasi kembali ke depan (mis. setelah user memasang data
++    // suara Arab di pengaturan TTS), baca ulang daftar voice tanpa perlu restart aplikasi.
++    val ttsLifecycleOwner = LocalLifecycleOwner.current
++    DisposableEffect(ttsLifecycleOwner) {
++        val observer = LifecycleEventObserver { _, event ->
++            if (event == Lifecycle.Event.ON_RESUME) tts.refresh()
++        }
++        ttsLifecycleOwner.lifecycle.addObserver(observer)
++        onDispose { ttsLifecycleOwner.lifecycle.removeObserver(observer) }
++    }
++    // v0.2.1 (G1) — D8/D10: status TTS yang terlihat (bukan diam). Semua callback TtsHelper
++    // sudah dikirim di main thread; onStatus → recomposition (progressVersion++).
++    var ttsError by remember { mutableStateOf<String?>(null) }
++    DisposableEffect(tts) {
++        tts.listener = object : TtsHelper.Listener {
++            override fun onStatus(status: TtsHelper.Status) { progressVersion++ }
++            override fun onSpeakingChanged(speaking: Boolean) { /* indikator opsional */ }
++            override fun onError(message: String) { ttsError = message }
++        }
++        onDispose { tts.listener = null }
++    }
+     LaunchedEffect(Unit) { store.bumpSession() }
+     // Batas waktu layar (F4): hitung menit belajar HANYA saat aplikasi di depan.
+     // repeatOnLifecycle(RESUMED) berhenti menghitung ketika aplikasi ditinggal,
+@@ -197,6 +217,24 @@ fun QuranAnakApp() {
+                 },
+             )
+         }
++        // v0.2.1 (G1) — D13: tanpa data suara Arab, teks Arab TIDAK dibacakan dengan pelafalan
++        // default; anak mendapat pesan yang jelas + jalan pintas ke pengaturan TTS.
++        ttsError?.let { msg ->
++            AlertDialog(
++                onDismissRequest = { ttsError = null },
++                title = { Text("Suara Arab belum siap") },
++                text = { Text(msg) },
++                confirmButton = {
++                    TextButton(onClick = {
++                        ttsError = null
++                        tts.openTtsSettings(context)
++                    }) { Text("Buka pengaturan TTS") }
++                },
++                dismissButton = {
++                    TextButton(onClick = { ttsError = null }) { Text("Tutup") }
++                },
++            )
++        }
+     }
+ }
+ 
+@@ -625,9 +663,16 @@ private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Uni
+                     )
+                     Spacer(Modifier.height(10.dp))
+                     Text(
+-                        if (tts.arabicVoiceAvailable())
+-                            "Suara TTS Arab terpasang: ${tts.arabicVoiceName()}. Tetap hanya pengganti sementara qari."
+-                        else "Data suara Arab BELUM terpasang di HP ini. Contoh sebutan Arab akan salah sampai suara Arab dipasang di pengaturan TTS.",
++                        when {
++                            tts.currentStatus().state == TtsHelper.State.ERROR ->
++                                "Mesin TTS perangkat tidak tersedia/tidak bisa dipakai. Pasang atau pilih mesin TTS di pengaturan (mis. Google Text-to-Speech)."
++                            tts.arabicVoiceAvailable() ->
++                                "Suara TTS Arab terpasang: ${tts.arabicVoiceName()}. Tetap hanya pengganti sementara qari."
++                            tts.arabicNetworkOnly() ->
++                                "Suara Arab di HP ini hanya tersedia ONLINE. Aplikasi tidak memakai TTS online, jadi data suara Arab offline belum ada — pasang lewat pengaturan TTS."
++                            else ->
++                                "Data suara Arab BELUM terpasang di HP ini. Contoh sebutan Arab akan salah sampai suara Arab dipasang di pengaturan TTS."
++                        },
+                         fontSize = 13.sp,
+                         color = if (tts.arabicVoiceAvailable()) GraySoft else Color(0xFFB91C1C),
+                         lineHeight = 19.sp,
+@@ -635,7 +680,7 @@ private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Uni
+                     if (!tts.arabicVoiceAvailable()) {
+                         Spacer(Modifier.height(8.dp))
+                         BigButton("🔈 Pasang Suara Arab (pengaturan TTS)", bg = Color(0xFFF59E0B)) {
+-                            runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
++                            tts.openTtsSettings(context)
+                         }
+                     }
+                 }
+diff --git a/app/src/test/java/id/niumination/qurananak/audio/TtsVoicePolicyTest.kt b/app/src/test/java/id/niumination/qurananak/audio/TtsVoicePolicyTest.kt
+new file mode 100644
+index 0000000..9ec8627
+--- /dev/null
++++ b/app/src/test/java/id/niumination/qurananak/audio/TtsVoicePolicyTest.kt
+@@ -0,0 +1,83 @@
++package id.niumination.qurananak.audio
++
++import org.junit.Assert.assertEquals
++import org.junit.Test
++
++/**
++ * v0.2.1 (G1) — unit test logika murni pemilihan voice Arab (TtsVoicePolicy).
++ * Tanpa tipe Android → berjalan di JVM biasa (testDebugUnitTest).
++ */
++class TtsVoicePolicyTest {
++
++    private fun pick(
++        tags: List<String>,
++        quality: List<Int> = tags.map { 300 },
++        net: List<Boolean> = tags.map { false },
++    ): String? = TtsVoicePolicy.pickIndex(tags, quality, net).let { if (it < 0) null else tags[it] }
++
++    @Test
++    fun prefersArSaWhenAllCandidatesPresent() {
++        assertEquals("ar-SA", pick(listOf("ar-EG", "ar-SA", "ar-XA")))
++    }
++
++    @Test
++    fun fallsBackToArEgWhenArSaMissing() {
++        assertEquals("ar-EG", pick(listOf("en-US", "ar-EG")))
++    }
++
++    @Test
++    fun acceptsArXaWhenNoRegionalVoiceAvailable() {
++        assertEquals("ar-XA", pick(listOf("ar-XA")))
++    }
++
++    @Test
++    fun offlineVoiceBeatsOnlineCandidateEvenWhenOrderSaysOtherwise() {
++        // ar-SA online, ar-EG offline → pilih ar-EG (D5)
++        assertEquals("ar-EG", pick(listOf("ar-SA", "ar-EG"), net = listOf(true, false)))
++    }
++
++    @Test
++    fun higherQualityWinsWithinSameLocale() {
++        // dua voice ar-SA, kualitas 300 vs 500 → indeks 1 yang dipilih
++        assertEquals(1, TtsVoicePolicy.pickIndex(listOf("ar-SA", "ar-SA"), listOf(300, 500), listOf(false, false)))
++        // seri kualitas & tag sama → indeks pertama (deterministik)
++        assertEquals(0, TtsVoicePolicy.pickIndex(listOf("ar-EG", "ar-EG"), listOf(400, 400), listOf(false, false)))
++        // locale lain (ar-MA) kalah dari kandidat ar-EG meski kualitasnya lebih tinggi
++        assertEquals("ar-EG", pick(listOf("ar-MA", "ar-EG"), quality = listOf(500, 300)))
++    }
++
++    @Test
++    fun otherArabicLocaleAcceptedAfterCandidates() {
++        assertEquals("ar-MA", pick(listOf("fr-FR", "ar-MA")))
++    }
++
++    @Test
++    fun noArabicVoiceReturnsNullNeverFallsBackSilently() {
++        assertEquals(null, pick(listOf("en-US", "id-ID")))
++        assertEquals(null, pick(emptyList()))
++    }
++
++    @Test
++    fun arabicPrefixEdgeCases() {
++        // "arq" bukan bahasa Arab; "ar" dan "ar_EG" adalah Arab
++        assertEquals(null, pick(listOf("arq-DZ")))
++        assertEquals("ar", pick(listOf("ar")))
++        assertEquals("ar_EG", pick(listOf("ar_EG")))
++    }
++
++    @Test
++    fun policyReportsOfflineAvailability() {
++        assertEquals(
++            TtsVoicePolicy.Result.OK,
++            TtsVoicePolicy.policy(listOf("ar-SA", "ar-EG"), listOf(true, false)),
++        )
++        assertEquals(
++            TtsVoicePolicy.Result.NONE_WITH_OFFLINE,
++            TtsVoicePolicy.policy(listOf("ar-SA"), listOf(true)),
++        )
++        assertEquals(
++            TtsVoicePolicy.Result.NONE_AT_ALL,
++            TtsVoicePolicy.policy(emptyList(), emptyList()),
++        )
++    }
++}
+diff --git a/docs/TESTING-ON-DEVICE.md b/docs/TESTING-ON-DEVICE.md
+index 6fa3175..a4c7c8f 100644
+--- a/docs/TESTING-ON-DEVICE.md
++++ b/docs/TESTING-ON-DEVICE.md
+@@ -2,8 +2,8 @@
+ 
+ Panduan singkat memasang build debug QuranAnak v0.2.0 di HP Android sungguhan lalu menjalankan checklist uji runtime.
+ 
+-APK uji: `artifacts/QuranAnak-0.2.0-debug.apk`
+-(SHA-256 `20f278bf3e4644c260e72c1b648b0b51c99fc8dbaedda60b4c64cc3dd7889e01`, package `id.niumination.qurananak.debug`)
++APK uji: `artifacts/QuranAnak-0.2.0-debug.apk` (build 2e19b9b, terbaru)
++(SHA-256 `ff004812a681b10fb51a5db4cec476288e6da7823668f6f6bd0bc4c16eb8e353`, package `id.niumination.qurananak.debug`)
+ 
+ Perangkat di tailnet ini: **infinix-gt-30-pro** (Android).
+ 
+diff --git a/docs/handoff/04-rilis-play/privacy-site/kebijakan-privasi/index.html b/docs/handoff/04-rilis-play/privacy-site/kebijakan-privasi/index.html
+index 33859af..81f8a7e 100644
+--- a/docs/handoff/04-rilis-play/privacy-site/kebijakan-privasi/index.html
++++ b/docs/handoff/04-rilis-play/privacy-site/kebijakan-privasi/index.html
+@@ -79,6 +79,13 @@
+       Permintaan unduhan itu tidak mengirim data pribadi Anak — hanya nama berkas audio.</p>
+     <p>Kami tidak memakai layanan pihak ketiga untuk analitik, iklan, atau pelacakan (tidak ada Google Analytics, Firebase, Crashlytics, AdMob, dsb).</p>
+ 
++    <h2>4a. Layanan text-to-speech (TTS) perangkat</h2>
++    <p>Bila rekaman audio bacaan belum tersedia, aplikasi memakai <b>mesin TTS yang sudah terpasang di perangkat</b>
++      (milik sistem atau aplikasi lain) untuk membacakan teks ayat. Aplikasi tidak mengirim data ke mesin TTS;
++      mesin TTS itu sendiri dapat memproses teks sesuai kebijakan penyedianya. Teks yang dibacakan hanyalah
++      teks ayat Al-Qur'an — <b>tidak ada data pribadi Anak</b> yang dikirim. Sumber suara yang dipakai selalu
++      ditampilkan di aplikasi ("Sumber suara: TTS perangkat" atau nama qari bila rekaman berlisensi tersedia).</p>
++
+     <h2>5. Data anak (COPPA / GDPR-K / Families Policy)</h2>
+     <p>Kami tidak mengetahui, mengumpulkan, meminta, atau menyimpan data pribadi anak yang dapat diidentifikasi.
+       Rekaman suara Anak tetap <b>di dalam perangkat</b> dan tidak pernah dikirim ke kami atau pihak lain.
+diff --git a/scripts/release-v0.2.0.sh b/scripts/release-v0.2.0.sh
+index dc861cb..18f5696 100755
+--- a/scripts/release-v0.2.0.sh
++++ b/scripts/release-v0.2.0.sh
+@@ -1,19 +1,14 @@
+ #!/usr/bin/env bash
+-# release-v0.2.0.sh — build + verifikasi rilis QuranAnak v0.2.0
+-# JALANKAN DI ROOT REPO QuranAnak:
+-#    bash scripts/release-v0.2.0.sh
++# release-v0.2.0.sh — build + verifikasi rilis QuranAnak (dipakai untuk v0.2.0 ATAU versi lain)
++# JALANKAN DI ROOT REPO QuranAnak (bukan di folder paket ini):
++#    bash /path/ke/paket/04-rilis-play/release-v0.2.0.sh
++#    VERSION_NAME=0.2.1 VERSION_CODE=3 bash /path/ke/paket/04-rilis-play/release-v0.2.0.sh
+ # Prasyarat: JDK 17+, key.properties di root repo, SDK Platform 36 terpasang.
+-#
+-# Catatan adaptasi (VPS handoff, v0.2.0):
+-#   Skrip asli berada di paket 04-rilis-play/ dan disalin ke scripts/ repo.
+-#   Semua path di dalamnya sudah relatif ke root repo (./gradlew, app/build.gradle.kts,
+-#   artifacts/) sehingga TIDAK ada path yang diubah — hanya komentar header ini.
+-#   Dokumentasi rujukan (01-signing-release.md, 02-cek-sebelum-upload.md, dst.)
+-#   ada di docs/handoff/04-rilis-play/.
+ set -euo pipefail
+ 
+-VERSION_NAME="0.2.0"
+-VERSION_CODE="2"
++# Versi bisa di-override via env (mis. rilis 0.2.1). Pastikan versionCode selalu NAIK tiap upload Play.
++VERSION_NAME="${VERSION_NAME:-0.2.0}"
++VERSION_CODE="${VERSION_CODE:-2}"
+ OUT_DIR="${OUT_DIR:-artifacts}"
+ STAMP="$(date +%Y%m%d-%H%M%S)"
+ LOG="$OUT_DIR/release-$VERSION_NAME-$STAMP.log"
+-- 
+2.47.3
+
