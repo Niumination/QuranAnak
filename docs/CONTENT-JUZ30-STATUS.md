@@ -25,22 +25,24 @@ Legenda status: `—` belum mulai · `draft` ada teks/naskah tetapi belum diperi
 
 ## Gelombang 2 — sisa Juz 30 (belum ada di kode)
 
-Target roadmap: Juz 30 lengkap 20 surah dari An-Nas sampai Al-Fil untuk MVP,
-kemudian lanjut ke An-Naba. Gelombang 2 = 10 surah berikutnya, ditambahkan
-setelah gelombang 1 lulus review.
+Target roadmap: Juz 30 lengkap untuk MVP. Gelombang 2 (104 -> 95, 90 ayat)
+sudah ADA DI KODE sebagai draft v0.2.2 (ContentJuz30B1-B4.kt), dengan teks Arab
+diverifikasi byte-per-byte terhadap sumber mushaf digital. Belum ditelaah guru
+dan belum diproofread terhadap mushaf cetak; formulir telaah yang ada baru
+mencakup gelombang 1.
 
 | # | Surah | Ayat | Teks | Audio | Makna | Status |
 |---|---|---|---|---|---|---|
-| 104 | Al-Humazah | 9 | — | — | — | belum |
-| 103 | Al-'Asr | 3 | — | — | — | belum |
-| 102 | At-Takasur | 8 | — | — | — | belum |
-| 101 | Al-Qari'ah | 11 | — | — | — | belum |
-| 100 | Al-'Adiyat | 11 | — | — | — | belum |
-| 99 | Az-Zalzalah | 8 | — | — | — | belum |
-| 98 | Al-Bayyinah | 8 | — | — | — | belum |
-| 97 | Al-Qadr | 5 | — | — | — | belum |
-| 96 | Al-'Alaq | 19 | — | — | — | belum |
-| 95 | At-Tin | 8 | — | — | — | belum |
+| 104 | Al-Humazah | 9 | draft | — | draft | belum review |
+| 103 | Al-'Asr | 3 | draft | — | draft | belum review |
+| 102 | At-Takasur | 8 | draft | — | draft | belum review |
+| 101 | Al-Qari'ah | 11 | draft | — | draft | belum review |
+| 100 | Al-'Adiyat | 11 | draft | — | draft | belum review |
+| 99 | Az-Zalzalah | 8 | draft | — | draft | belum review |
+| 98 | Al-Bayyinah | 8 | draft | — | draft | belum review |
+| 97 | Al-Qadr | 5 | draft | — | draft | belum review |
+| 96 | Al-'Alaq | 19 | draft | — | draft | belum review |
+| 95 | At-Tin | 8 | draft | — | draft | belum review |
 
 ## Aturan pengisian
 

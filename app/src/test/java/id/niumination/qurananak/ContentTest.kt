@@ -2,6 +2,7 @@
 package id.niumination.qurananak
 
 import id.niumination.qurananak.data.JUZ30
+import id.niumination.qurananak.data.JUZ30_B
 import id.niumination.qurananak.data.LETTERS
 import id.niumination.qurananak.data.SURAHS
 import id.niumination.qurananak.data.SURAH_ALIKHLAS
@@ -20,11 +21,13 @@ class ContentTest {
 
     @Test
     fun surah_ayahCounts() {
-        assertEquals(11, SURAHS.size)
+        assertEquals(21, SURAHS.size)
         assertEquals(10, JUZ30.size)
+        assertEquals(10, JUZ30_B.size)
         assertEquals(7, SURAHS[0].ayahs.size)
-        assertEquals(7 + 48, SURAHS.sumOf { it.ayahs.size })
+        assertEquals(7 + 48 + 90, SURAHS.sumOf { it.ayahs.size })
         assertEquals(48, JUZ30.sumOf { it.ayahs.size })
+        assertEquals(90, JUZ30_B.sumOf { it.ayahs.size })
     }
 
     @Test
@@ -33,8 +36,16 @@ class ContentTest {
             listOf(114, 113, 112, 111, 110, 109, 108, 107, 106, 105),
             JUZ30.map { it.number },
         )
+        assertEquals(
+            listOf(104, 103, 102, 101, 100, 99, 98, 97, 96, 95),
+            JUZ30_B.map { it.number },
+        )
+        assertEquals(
+            listOf(1) + (114 downTo 95).toList(),
+            SURAHS.map { it.number },
+        )
         assertTrue("Al-Ikhlas harus memakai objek SURAH_ALIKHLAS yang sama", SURAHS[3] === SURAH_ALIKHLAS)
-        assertEquals(11, SURAHS.map { it.number }.toSet().size)
+        assertEquals(21, SURAHS.map { it.number }.toSet().size)
     }
 
     @Test

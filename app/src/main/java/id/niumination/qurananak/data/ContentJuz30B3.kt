@@ -1,0 +1,317 @@
+// file: ContentJuz30B3.kt — surah pendek Juz 30 bagian 3 (Az-Zalzalah, Al-Bayyinah, Al-Qadr) untuk QuranAnak.
+// Sumber teks Arab: quran-api (source-95-104.json) dengan tulisan mushaf standar.
+// Makna ayat disederhanakan untuk anak usia 4-9 dan dirujuk dari terjemahan Kemenag RI.
+// WAJIB: teks di-proofread guru/ustaz huruf demi huruf dan makna direview terhadap
+// terjemahan Kemenag sebelum rilis publik. Lihat docs/LANDASAN-DAN-ROADMAP.md bagian 5.
+package id.niumination.qurananak.data
+
+val SURAH_AZZALZALAH = Surah(
+    number = 99,
+    nameLatin = "Az-Zalzalah",
+    nameArabic = "الزلزلة",
+    nameMeaning = "Kegoncangan",
+    ayahs = listOf(
+        Ayah(
+            number = 1,
+            text = "إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا",
+            latin = "Idza zulzilatil-ardhu zilzaalahaa.",
+            meaningKid = "Suatu hari nanti bumi digoncang dengan goncangan yang sangat dahsyat.",
+            chunks = listOf(
+                "إِذَا زُلْزِلَتِ",
+                "ٱلْأَرْضُ زِلْزَالَهَا",
+            ),
+            visualEmoji = "🌍",
+            amal = "Berbuat baik setiap hari sebagai bekal di hari bumi bergoncang.",
+            quiz = Quiz("Apa yang digoncang dengan dahsyat?", listOf("Air laut", "Bumi", "Bulan"), 1),
+        ),
+        Ayah(
+            number = 2,
+            text = "وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا",
+            latin = "Wa akhrajatil-ardhu atsqaalahaa.",
+            meaningKid = "Dan bumi mengeluarkan semua beban berat yang dikandungnya.",
+            chunks = listOf(
+                "وَأَخْرَجَتِ ٱلْأَرْضُ",
+                "أَثْقَالَهَا",
+            ),
+            visualEmoji = "🪨",
+            amal = "Jaga bumi dengan tidak membuang sampah sembarangan.",
+            quiz = Quiz("Apa yang dikeluarkan bumi?", listOf("Beban berat", "Bunga warna", "Awan putih"), 0),
+        ),
+        Ayah(
+            number = 3,
+            text = "وَقَالَ ٱلْإِنسَٰنُ مَا لَهَا",
+            latin = "Wa qaalal-insaanu maa lahaa.",
+            meaningKid = "Dan manusia bertanya: mengapa bumi jadi begini?",
+            chunks = listOf(
+                "وَقَالَ ٱلْإِنسَٰنُ",
+                "مَا لَهَا",
+            ),
+            visualEmoji = "🌍",
+            amal = "Bertanya dengan sopan saat belum paham.",
+            quiz = Quiz("Siapa yang bertanya mengapa bumi jadi begini?", listOf("Malaikat", "Manusia", "Pohon"), 1),
+        ),
+        Ayah(
+            number = 4,
+            text = "يَوْمَئِذٍۢ تُحَدِّثُ أَخْبَارَهَا",
+            latin = "Yauma'idzin tuhadditsu akhbaarahaa.",
+            meaningKid = "Pada hari itu bumi menceritakan berita-beritanya.",
+            chunks = listOf(
+                "يَوْمَئِذٍۢ تُحَدِّثُ",
+                "أَخْبَارَهَا",
+            ),
+            visualEmoji = "🌍",
+            amal = "Berbuat jujur, karena bumi akan menceritakan perbuatan kita.",
+            quiz = Quiz("Apa yang dilakukan bumi pada hari itu?", listOf("Menyanyi lagu", "Tidur diam", "Menceritakan beritanya"), 2),
+        ),
+        Ayah(
+            number = 5,
+            text = "بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا",
+            latin = "Bi-anna rabbaka awhaa lahaa.",
+            meaningKid = "Karena Tuhanmu sudah memerintahkan kepada bumi.",
+            chunks = listOf(
+                "بِأَنَّ رَبَّكَ",
+                "أَوْحَىٰ لَهَا",
+            ),
+            visualEmoji = "🌍",
+            amal = "Patuh kepada perintah Allah seperti bumi yang patuh kepada-Nya.",
+            quiz = Quiz("Siapa yang memerintahkan bumi?", listOf("Allah", "Matahari", "Gunung"), 0),
+        ),
+        Ayah(
+            number = 6,
+            text = "يَوْمَئِذٍۢ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًۭا لِّيُرَوْا۟ أَعْمَٰلَهُمْ",
+            latin = "Yauma'idzin yashdurun-naasu asytaatal liyuraw a'maalahum.",
+            meaningKid = "Pada hari itu manusia keluar dari kuburnya bermacam-macam, supaya mereka melihat hasil perbuatannya.",
+            chunks = listOf(
+                "يَوْمَئِذٍۢ يَصْدُرُ ٱلنَّاسُ",
+                "أَشْتَاتًۭا",
+                "لِّيُرَوْا۟ أَعْمَٰلَهُمْ",
+            ),
+            visualEmoji = "🍃",
+            amal = "Siapkan bekal baik: salam, menolong teman, dan sedekah.",
+            quiz = Quiz("Supaya apa manusia diperlihatkan pekerjaannya?", listOf("Supaya lapar", "Supaya melihat hasilnya", "Supaya tidur"), 1),
+        ),
+        Ayah(
+            number = 7,
+            text = "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًۭا يَرَهُۥ",
+            latin = "Faman ya'mal mitsqaala dzarratin khairan yarah.",
+            meaningKid = "Siapa yang berbuat baik walau hanya seberat dzarrah (sangat kecil), dia akan melihat balasannya.",
+            chunks = listOf(
+                "فَمَن يَعْمَلْ",
+                "مِثْقَالَ ذَرَّةٍ",
+                "خَيْرًۭا يَرَهُۥ",
+            ),
+            visualEmoji = "🌱",
+            amal = "Lakukan satu kebaikan kecil hari ini: senyum, salam, atau merapikan tempat tidur.",
+            quiz = Quiz("Berapa berat kebaikan yang tetap dibalas?", listOf("Harus berupa uang", "Harus sebesar gunung", "Sekecil debu pun"), 2),
+        ),
+        Ayah(
+            number = 8,
+            text = "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍۢ شَرًّۭا يَرَهُۥ",
+            latin = "Wa man ya'mal mitsqaala dzarratin syarran yarah.",
+            meaningKid = "Dan siapa yang berbuat jahat walau hanya seberat dzarrah, dia juga akan melihat balasannya.",
+            chunks = listOf(
+                "وَمَن يَعْمَلْ",
+                "مِثْقَالَ ذَرَّةٍۢ",
+                "شَرًّۭا يَرَهُۥ",
+            ),
+            visualEmoji = "🍂",
+            amal = "Jauhi perbuatan buruk kecil: menyakiti teman atau membuang sampah sembarangan.",
+            quiz = Quiz("Perbuatan jahat sekecil debu pun akan...?", listOf("Dilihat balasannya", "Hilang begitu saja", "Berubah jadi emas"), 0),
+        ),
+    ),
+)
+
+val SURAH_ALBAYYINAH = Surah(
+    number = 98,
+    nameLatin = "Al-Bayyinah",
+    nameArabic = "البينة",
+    nameMeaning = "Bukti Nyata",
+    ayahs = listOf(
+        Ayah(
+            number = 1,
+            text = "لَمْ يَكُنِ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَٰبِ وَٱلْمُشْرِكِينَ مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ ٱلْبَيِّنَةُ",
+            latin = "Lam yakunil-ladziina kafaruu min ahlil-kitaabi wal-musyrikiina munfakkiina hattaa ta'tiyahumul-bayyinah.",
+            meaningKid = "Orang-orang yang tidak percaya, baik ahli Kitab maupun musyrik, tidak berhenti sampai datang bukti yang nyata kepada mereka.",
+            chunks = listOf(
+                "لَمْ يَكُنِ ٱلَّذِينَ كَفَرُوا۟",
+                "مِنْ أَهْلِ ٱلْكِتَٰبِ وَٱلْمُشْرِكِينَ",
+                "مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ ٱلْبَيِّنَةُ",
+            ),
+            visualEmoji = "📜",
+            amal = "Kalau mendengar kabar, cek dulu benar atau tidaknya.",
+            quiz = Quiz("Apa yang ditunggu orang-orang yang tidak percaya?", listOf("Hadiah besar", "Bukti yang nyata", "Hujan lebat"), 1),
+        ),
+        Ayah(
+            number = 2,
+            text = "رَسُولٌۭ مِّنَ ٱللَّهِ يَتْلُوا۟ صُحُفًۭا مُّطَهَّرَةًۭ",
+            latin = "Rasuulum minallaahi yatluu shuhufam muthahharah.",
+            meaningKid = "Yaitu seorang Rasul dari Allah yang membacakan lembaran-lembaran yang disucikan.",
+            chunks = listOf(
+                "رَسُولٌۭ مِّنَ ٱللَّهِ",
+                "يَتْلُوا۟ صُحُفًۭا مُّطَهَّرَةًۭ",
+            ),
+            visualEmoji = "📖",
+            amal = "Dengarkan dengan tenang saat ustaz atau guru membacakan ayat.",
+            quiz = Quiz("Siapa yang membacakan lembaran suci?", listOf("Raja negeri", "Pedagang", "Rasul dari Allah"), 2),
+        ),
+        Ayah(
+            number = 3,
+            text = "فِيهَا كُتُبٌۭ قَيِّمَةٌۭ",
+            latin = "Fiihaa kutubun qayyimah.",
+            meaningKid = "Di dalamnya ada kitab-kitab yang lurus.",
+            chunks = listOf(
+                "فِيهَا",
+                "كُتُبٌۭ قَيِّمَةٌۭ",
+            ),
+            visualEmoji = "📚",
+            amal = "Baca buku yang benar dan bermanfaat.",
+            quiz = Quiz("Bagaimana isi kitab di dalamnya?", listOf("Lurus dan benar", "Berantakan", "Kosong"), 0),
+        ),
+        Ayah(
+            number = 4,
+            text = "وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ",
+            latin = "Wa maa tafarraqal-ladziina uutul-kitaaba illaa min ba'di maa jaa'at-humul-bayyinah.",
+            meaningKid = "Orang-orang yang diberi kitab berpecah belah hanya setelah bukti yang nyata datang kepada mereka.",
+            chunks = listOf(
+                "وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ",
+                "إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ",
+            ),
+            visualEmoji = "🧩",
+            amal = "Jaga kerukunan: tidak bertengkar hanya karena beda pendapat.",
+            quiz = Quiz("Kapan orang-orang ahli kitab berpecah belah?", listOf("Sebelum makan", "Setelah bukti datang", "Saat bermain"), 1),
+        ),
+        Ayah(
+            number = 5,
+            text = "وَمَآ أُمِرُوٓا۟ إِلَّا لِيَعْبُدُوا۟ ٱللَّهَ مُخْلِصِينَ لَهُ ٱلدِّينَ حُنَفَآءَ وَيُقِيمُوا۟ ٱلصَّلَوٰةَ وَيُؤْتُوا۟ ٱلزَّكَوٰةَ ۚ وَذَٰلِكَ دِينُ ٱلْقَيِّمَةِ",
+            latin = "Wa maa umiruu illaa liya'budullaaha mukhlishiina lahud-diina hunafaa'a, wa yuqiimush-shalaata wa yu'tuz-zakaata, wa dzaalika diinul-qayyimah.",
+            meaningKid = "Mereka hanya disuruh menyembah Allah dengan ikhlas dan lurus, mendirikan salat, dan menunaikan zakat. Itulah agama yang lurus.",
+            chunks = listOf(
+                "وَمَآ أُمِرُوٓا۟ إِلَّا لِيَعْبُدُوا۟ ٱللَّهَ",
+                "مُخْلِصِينَ لَهُ ٱلدِّينَ حُنَفَآءَ",
+                "وَيُقِيمُوا۟ ٱلصَّلَوٰةَ وَيُؤْتُوا۟ ٱلزَّكَوٰةَ",
+            ),
+            visualEmoji = "🕌",
+            amal = "Salat tepat waktu dan berbagi rezeki (zakat atau sedekah).",
+            quiz = Quiz("Apa yang disuruh kepada mereka?", listOf("Mengumpulkan mainan", "Tidur lebih lama", "Menyembah Allah dengan ikhlas"), 2),
+        ),
+        Ayah(
+            number = 6,
+            text = "إِنَّ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَٰبِ وَٱلْمُشْرِكِينَ فِى نَارِ جَهَنَّمَ خَٰلِدِينَ فِيهَآ ۚ أُو۟لَٰٓئِكَ هُمْ شَرُّ ٱلْبَرِيَّةِ",
+            latin = "Innal-ladziina kafaruu min ahlil-kitaabi wal-musyrikiina fii naari jahannama khaalidiina fiihaa. Ulaa'ika hum syarrul-bariyyah.",
+            meaningKid = "Orang-orang yang tidak percaya dari ahli Kitab dan musyrik akan masuk neraka Jahannam dan kekal di sana. Mereka itu seburuk-buruk makhluk.",
+            chunks = listOf(
+                "إِنَّ ٱلَّذِينَ كَفَرُوا۟",
+                "فِى نَارِ جَهَنَّمَ",
+                "أُو۟لَٰٓئِكَ هُمْ شَرُّ ٱلْبَرِيَّةِ",
+            ),
+            visualEmoji = "🔥",
+            amal = "Kalau berbuat salah, minta maaf dan tidak mengulanginya.",
+            quiz = Quiz("Siapa seburuk-buruk makhluk menurut ayat ini?", listOf("Anak yang rajin", "Orang yang tidak percaya", "Guru yang sabar"), 1),
+        ),
+        Ayah(
+            number = 7,
+            text = "إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ أُو۟لَٰٓئِكَ هُمْ خَيْرُ ٱلْبَرِيَّةِ",
+            latin = "Innal-ladziina aamanuu wa 'amilush-shaalihaati ulaa'ika hum khairul-bariyyah.",
+            meaningKid = "Orang-orang yang beriman dan mengerjakan amal saleh, mereka itu sebaik-baik makhluk.",
+            chunks = listOf(
+                "إِنَّ ٱلَّذِينَ ءَامَنُوا۟",
+                "وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ",
+                "أُو۟لَٰٓئِكَ هُمْ خَيْرُ ٱلْبَرِيَّةِ",
+            ),
+            visualEmoji = "🌟",
+            amal = "Rajin salat dan berbuat baik supaya jadi sebaik-baik makhluk.",
+            quiz = Quiz("Siapa sebaik-baik makhluk?", listOf("Orang beriman dan beramal saleh", "Orang paling kaya", "Orang paling tinggi"), 0),
+        ),
+        Ayah(
+            number = 8,
+            text = "جَزَآؤُهُمْ عِندَ رَبِّهِمْ جَنَّٰتُ عَدْنٍۢ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ خَٰلِدِينَ فِيهَآ أَبَدًۭا ۖ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ ۚ ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ",
+            latin = "Jazaa'uhum 'inda rabbihim jannaatu 'adnin tajrii min tahtihal-anhaaru khaalidiina fiihaa abadaa. Radhiyallaahu 'anhum wa radhuu 'anhu. Dzaalika liman khasyiya rabbah.",
+            meaningKid = "Balasan mereka adalah surga 'Adn yang di bawahnya mengalir sungai-sungai, dan mereka kekal di sana selamanya. Allah ridha (senang) kepada mereka dan mereka pun ridha kepada Allah. Itu balasan bagi orang yang takut kepada Tuhannya.",
+            chunks = listOf(
+                "جَزَآؤُهُمْ عِندَ رَبِّهِمْ",
+                "جَنَّٰتُ عَدْنٍۢ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ",
+                "ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ",
+            ),
+            visualEmoji = "🌳",
+            amal = "Takut kepada Allah dengan tidak berbuat dosa dan berdoa meminta surga.",
+            quiz = Quiz("Apa balasan orang yang takut kepada Tuhannya?", listOf("Emas banyak", "Rumah besar", "Surga dengan sungai"), 2),
+        ),
+    ),
+)
+
+val SURAH_ALQADR = Surah(
+    number = 97,
+    nameLatin = "Al-Qadr",
+    nameArabic = "القدر",
+    nameMeaning = "Kemuliaan",
+    ayahs = listOf(
+        Ayah(
+            number = 1,
+            text = "إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ",
+            latin = "Innaa anzalnaahu fii lailatil-qadr.",
+            meaningKid = "Allah menurunkan Al-Qur'an pada malam kemuliaan.",
+            chunks = listOf(
+                "إِنَّآ أَنزَلْنَٰهُ",
+                "فِى لَيْلَةِ ٱلْقَدْرِ",
+            ),
+            visualEmoji = "🌙",
+            amal = "Rajin membaca Al-Qur'an, terutama di akhir Ramadan.",
+            quiz = Quiz("Apa yang diturunkan pada malam kemuliaan?", listOf("Bintang", "Al-Qur'an", "Air hujan"), 1),
+        ),
+        Ayah(
+            number = 2,
+            text = "وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ",
+            latin = "Wa maa adraaka maa lailatul-qadr.",
+            meaningKid = "Dan tahukah kamu apakah malam kemuliaan itu?",
+            chunks = listOf(
+                "وَمَآ أَدْرَىٰكَ",
+                "مَا لَيْلَةُ ٱلْقَدْرِ",
+            ),
+            visualEmoji = "🌌",
+            amal = "Tanya kepada ustaz atau orang tua tentang Lailatul Qadr.",
+            quiz = Quiz("Malam apa yang dibicarakan?", listOf("Malam kemuliaan", "Malam hujan", "Malam pasar"), 0),
+        ),
+        Ayah(
+            number = 3,
+            text = "لَيْلَةُ ٱلْقَدْرِ خَيْرٌۭ مِّنْ أَلْفِ شَهْرٍۢ",
+            latin = "Lailatul-qadri khairum min alfi syahr.",
+            meaningKid = "Malam kemuliaan itu lebih baik daripada seribu bulan.",
+            chunks = listOf(
+                "لَيْلَةُ ٱلْقَدْرِ",
+                "خَيْرٌۭ مِّنْ أَلْفِ شَهْرٍۢ",
+            ),
+            visualEmoji = "🌕",
+            amal = "Isi malam dengan salat, dzikir, dan membaca Al-Qur'an.",
+            quiz = Quiz("Malam kemuliaan lebih baik dari...?", listOf("Seratus hari", "Satu jam", "Seribu bulan"), 2),
+        ),
+        Ayah(
+            number = 4,
+            text = "تَنَزَّلُ ٱلْمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍۢ",
+            latin = "Tanazzalul-malaa'ikatu war-ruuhu fiihaa bi'idzni rabbihim min kulli amr.",
+            meaningKid = "Pada malam itu turun para malaikat dan Jibril dengan izin Tuhannya untuk mengatur segala urusan.",
+            chunks = listOf(
+                "تَنَزَّلُ ٱلْمَلَٰٓئِكَةُ وَٱلرُّوحُ",
+                "فِيهَا بِإِذْنِ رَبِّهِم",
+                "مِّن كُلِّ أَمْرٍۢ",
+            ),
+            visualEmoji = "🕯️",
+            amal = "Sambut malam mulia dengan doa dan dzikir.",
+            quiz = Quiz("Siapa yang turun pada malam itu?", listOf("Burung-burung", "Malaikat dan Jibril", "Bintang-bintang"), 1),
+        ),
+        Ayah(
+            number = 5,
+            text = "سَلَٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ",
+            latin = "Salaamun hiya hattaa mathla'il-fajr.",
+            meaningKid = "Malam itu penuh kesejahteraan sampai terbit fajar.",
+            chunks = listOf(
+                "سَلَٰمٌ هِىَ",
+                "حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ",
+            ),
+            visualEmoji = "🌅",
+            amal = "Tutup malam dengan salam, lalu salat Subuh saat fajar.",
+            quiz = Quiz("Sampai kapan malam itu penuh kesejahteraan?", listOf("Sampai terbit fajar", "Sampai tengah hari", "Sampai hujan reda"), 0),
+        ),
+    ),
+)
+
+val JUZ30_B3: List<Surah> = listOf(SURAH_AZZALZALAH, SURAH_ALBAYYINAH, SURAH_ALQADR)

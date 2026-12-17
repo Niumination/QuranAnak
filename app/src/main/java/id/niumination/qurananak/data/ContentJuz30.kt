@@ -540,5 +540,8 @@ val JUZ30: List<Surah> = listOf(
     SURAH_ALFIL,
 )
 
-/** Urutan kurikulum: Al-Fatihah lebih dulu, lalu Juz 30. */
-val SURAHS: List<Surah> = listOf(SURAH_ALFATIHAH) + JUZ30
+/** Gelombang 2 Juz 30 (Al-Humazah 104 -> At-Tin 95), digabung dari empat berkas konten. */
+val JUZ30_B: List<Surah> = JUZ30_B1 + JUZ30_B2 + JUZ30_B3 + JUZ30_B4
+
+/** Urutan kurikulum: Al-Fatihah lebih dulu, lalu Juz 30 lengkap (An-Nas -> At-Tin). */
+val SURAHS: List<Surah> = listOf(SURAH_ALFATIHAH) + JUZ30 + JUZ30_B
