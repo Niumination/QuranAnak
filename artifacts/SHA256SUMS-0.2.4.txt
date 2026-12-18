@@ -1,0 +1,3 @@
+b7553e162a2e045173e67bf034aff8e463e31ab0f366daf74527ac483761ad5e  QuranAnak-0.2.4-debug.apk
+51f2005093c3596f6af9b869cb610cbb694f84a461da4bed2a6ee3ecb7a5adce  QuranAnak-0.2.4-release.aab
+c96fc5435aa52f1e9ff16641510da17310680a5c2fd87e707986570d1fd60aad  QuranAnak-0.2.4-release.apk

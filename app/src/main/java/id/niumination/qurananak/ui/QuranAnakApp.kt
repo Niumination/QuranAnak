@@ -29,6 +29,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -68,20 +70,26 @@ import id.niumination.qurananak.data.ProgressStore
 import id.niumination.qurananak.data.SURAHS
 import kotlinx.coroutines.delay
 
-// Varian desain terpilih: 02 — Jejak Petualangan (hutan, sage, pasir).
-val Teal = Color(0xFF155C4C)
-val TealDark = Color(0xFF143F36)
-val AdventureDeep = Color(0xFF174D40)
-val AdventureSage = Color(0xFFE2EEE0)
-val AdventureSurface = Color(0xFFFFFEFA)
-val AdventureAmber = Color(0xFFE9A545)
-val Cream = Color(0xFFF0F5EE)
-val AmberSoft = Color(0xFFF7E7BE)
-val Ink = Color(0xFF1D3932)
-val GraySoft = Color(0xFF6C8075)
+// Palet ramah anak (Claymorphism): biru belajar, kuning bermain, latar cerah.
+val Teal = Color(0xFF2563EB)
+val TealDark = Color(0xFF1E3A8A)
+val AdventureDeep = Color(0xFF3B82F6)
+val AdventureSage = Color(0xFFE0F2FE)
+val AdventureSurface = Color(0xFFFFFFFF)
+val AdventureAmber = Color(0xFFF59E0B)
+val Cream = Color(0xFFEFF6FF)
+val AmberSoft = Color(0xFFFDE68A)
+val Ink = Color(0xFF0F172A)
+val GraySoft = Color(0xFF475569)
 
 /** Font mushaf Amiri Quran (SIL OFL 1.1, lisensi di assets/licenses/). */
 val ArabicFontFamily = FontFamily(Font(R.font.amiri_quran))
+
+/** Font UI ramah anak Comic Neue (SIL OFL 1.1, lisensi di assets/licenses/). */
+val UiFontFamily = FontFamily(
+    Font(R.font.comic_neue_regular, FontWeight.Normal),
+    Font(R.font.comic_neue_bold, FontWeight.Bold),
+)
 
 sealed interface Screen {
     data object Home : Screen
@@ -168,12 +176,15 @@ fun QuranAnakApp() {
         colorScheme = lightColorScheme(
             primary = Teal,
             onPrimary = Color.White,
+            secondary = AdventureAmber,
             background = Cream,
             surface = AdventureSurface,
             onSurface = Ink,
-        )
+        ),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = Cream) {
+            // Font UI ramah anak berlaku untuk semua teks di dalam Surface.
+            ProvideTextStyle(TextStyle(fontFamily = UiFontFamily)) {
             @Suppress("UNUSED_EXPRESSION")
             progressVersion
             // targetSdk 36 (edge-to-edge dipaksa): konten menjauh dari status bar
@@ -200,6 +211,7 @@ fun QuranAnakApp() {
                     Screen.ParentGate -> ParentGateScreen(onPass = { screen = Screen.Parent }, onBack = { screen = Screen.Home })
                     Screen.Parent -> ParentScreen(store, tts, onBack = { screen = Screen.Home }, onProgress = onProgress)
                 }
+            }
             }
         }
         if (showRest) {
@@ -284,13 +296,13 @@ fun BigButton(text: String, bg: Color = Teal, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(26.dp))
             .background(bg)
             .clickable { onClick() }
-            .padding(vertical = 16.dp, horizontal = 18.dp),
+            .padding(vertical = 18.dp, horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(text, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
@@ -424,22 +436,22 @@ private fun AdventureHomeHero(stars: Int, knownLetters: Int, doneAyahs: Int, tot
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Brush.horizontalGradient(listOf(AdventureDeep, Color(0xFF286F5A))))
+            .background(Brush.horizontalGradient(listOf(AdventureDeep, Color(0xFF8B5CF6))))
             .padding(18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("PETUALANGAN HARI INI", color = Color.White.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                Text("PETUALANGAN HARI INI", color = Color.White.copy(alpha = 0.78f), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                 Spacer(Modifier.height(7.dp))
-                Text("Perjalanan Qurani", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 27.sp)
+                Text("Perjalanan Qurani", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 30.sp)
             }
             Box(
                 Modifier.clip(RoundedCornerShape(15.dp)).background(Color.White.copy(alpha = 0.13f)).padding(10.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("🧭", fontSize = 27.sp) }
+            ) { Text("🧭", fontSize = 34.sp) }
         }
         Spacer(Modifier.height(7.dp))
-        Text("Satu langkah kecil setiap kali belajar.", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
+        Text("Satu langkah kecil setiap kali belajar.", color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp)
         Spacer(Modifier.height(13.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip(text = "⭐ $stars bintang")
@@ -447,9 +459,9 @@ private fun AdventureHomeHero(stars: Int, knownLetters: Int, doneAyahs: Int, tot
         }
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Progres belajarmu", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("Progres belajarmu", color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            Text("$doneAyahs / $totalAyahs ayat", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("$doneAyahs / $totalAyahs ayat", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(
@@ -459,7 +471,7 @@ private fun AdventureHomeHero(stars: Int, knownLetters: Int, doneAyahs: Int, tot
             trackColor = Color.White.copy(alpha = 0.18f),
         )
         Spacer(Modifier.height(6.dp))
-        Text("Boleh diulang kapan saja — tidak perlu cepat.", color = Color.White.copy(alpha = 0.68f), fontSize = 10.sp)
+        Text("Boleh diulang kapan saja — tidak perlu cepat.", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
     }
 }
 
@@ -479,14 +491,14 @@ private fun AdventureQuestCard(doneAyahs: Int, totalAyahs: Int, onClick: () -> U
             Column(Modifier.weight(1f)) {
                 Text(
                     if (doneAyahs == 0) "Misi kecil: dengarkan ayat" else "Ayo ulangi ayat bersama",
-                    fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Ink,
+                    fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Ink,
                 )
                 Text(
                     if (doneAyahs == 0) "Al-Fatihah · ayat 1" else "$doneAyahs dari $totalAyahs ayat sudah dikuasai",
-                    fontSize = 11.sp, color = GraySoft,
+                    fontSize = 13.sp, color = GraySoft,
                 )
             }
-            Text("Lanjut →", color = TealDark, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Lanjut →", color = Teal, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
@@ -501,10 +513,10 @@ private fun AdventureStepsCard(doneAyahs: Int, onClick: () -> Unit) {
         Column(Modifier.padding(15.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Jejak hari ini", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-                    Text("Dengar · tiru · pahami bersama", fontSize = 11.sp, color = GraySoft)
+                    Text("Jejak hari ini", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                    Text("Dengar · tiru · pahami bersama", fontSize = 13.sp, color = GraySoft)
                 }
-                Text(if (doneAyahs > 0) "Ulangi lagi" else "Mulai", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                Text(if (doneAyahs > 0) "Ulangi lagi" else "Mulai", color = Teal, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
             }
             Spacer(Modifier.height(13.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -523,16 +535,16 @@ private fun AdventureJourneyStep(number: String, label: String, active: Boolean)
     Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
-                .width(34.dp)
-                .height(34.dp)
+                .width(40.dp)
+                .height(40.dp)
                 .clip(RoundedCornerShape(50))
                 .background(if (active) AdventureAmber else AdventureSage),
             contentAlignment = Alignment.Center,
         ) {
-            Text(number, color = if (active) AdventureDeep else GraySoft, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+            Text(number, color = if (active) Color.White else GraySoft, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
         }
         Spacer(Modifier.height(4.dp))
-        Text(label, color = if (active) TealDark else GraySoft, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = if (active) TealDark else GraySoft, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -544,23 +556,23 @@ private fun Chip(text: String) {
         modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.16f))
             .padding(horizontal = 11.dp, vertical = 7.dp),
     ) {
-        Text(text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun AdventureMenuCard(item: MenuItem, modifier: Modifier, onClick: () -> Unit) {
     Card(
-        modifier = modifier.height(126.dp).clickable { onClick() },
-        shape = RoundedCornerShape(19.dp),
+        modifier = modifier.height(142.dp).clickable { onClick() },
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = item.bg),
     ) {
         Column(Modifier.fillMaxSize().padding(13.dp)) {
-            Text(item.emoji, fontSize = 25.sp, color = TealDark, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(5.dp))
-            Text(item.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            Spacer(Modifier.height(2.dp))
-            Text(item.desc, fontSize = 11.sp, color = GraySoft, lineHeight = 15.sp)
+            Text(item.emoji, fontSize = 34.sp, color = TealDark, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text(item.title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Spacer(Modifier.height(3.dp))
+            Text(item.desc, fontSize = 13.sp, color = GraySoft, lineHeight = 18.sp)
         }
     }
 }
@@ -579,16 +591,16 @@ fun PathScreen(store: ProgressStore, onOpenSurah: (Int) -> Unit, onBack: () -> U
         item {
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = AdventureDeep)) {
                 Column(Modifier.padding(17.dp)) {
-                    Text("JALUR BELAJAR", color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                    Text("JALUR BELAJAR", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                     Spacer(Modifier.height(6.dp))
-                    Text("Setiap surah, satu petualangan", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 24.sp)
+                    Text("Setiap surah, satu petualangan", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 27.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text("Jelajahi Al-Fatihah dan surah pendek pilihan.", color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp)
+                    Text("Jelajahi Al-Fatihah dan surah pendek pilihan.", color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp)
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("$completedSurahs dari ${SURAHS.size} surah selesai", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("$completedSurahs dari ${SURAHS.size} surah selesai", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Text("Bisa diulang", color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp)
+                        Text("Bisa diulang", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
                     }
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
@@ -603,7 +615,7 @@ fun PathScreen(store: ProgressStore, onOpenSurah: (Int) -> Unit, onBack: () -> U
         item {
             Text(
                 "Selesaikan ayat bersama pendamping untuk membuka langkah berikutnya. Tidak ada timer atau perlombaan.",
-                color = GraySoft, fontSize = 12.sp, lineHeight = 18.sp,
+                color = GraySoft, fontSize = 14.sp, lineHeight = 20.sp,
                 modifier = Modifier.padding(vertical = 2.dp),
             )
         }
@@ -616,7 +628,7 @@ fun PathScreen(store: ProgressStore, onOpenSurah: (Int) -> Unit, onBack: () -> U
             val cardColor = when {
                 finished -> AdventureSage
                 unlocked -> AdventureSurface
-                else -> Color(0xFFE8ECE6)
+                else -> Color(0xFFE5E7EB)
             }
             Card(
                 modifier = Modifier.fillMaxWidth().clickable(enabled = unlocked) { onOpenSurah(idx) },
