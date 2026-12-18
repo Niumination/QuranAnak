@@ -864,6 +864,13 @@ private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Uni
             "Internet hanya dipakai untuk mengunduh audio qari bila alamat audio dikonfigurasi; tidak ada data anak yang dikirim.",
             "Izin mikrofon hanya aktif saat orang tua menekan tombol rekam.",
         )) }
+        item { GuideCard("Sumber & lisensi data", listOf(
+            "Teks Al-Qur'an: Tanzil Project (lisensi CC BY 3.0) melalui alquran.cloud; Mushaf Standar Indonesia: LPMQ Kementerian Agama RI.",
+            "Lisensi teks: https://tanzil.net/docs/text_license — teks tidak diubah, hanya dibagi per potongan.",
+            "Terjemahan & makna anak: diturunkan dari terjemahan Kemenag RI; sumber terjemahan final belum diputuskan sebelum rilis.",
+            "Audio (bila tersedia): Quran Foundation (EveryAyah/QuranicAudio) atau mp3quran.net, dengan kredit qari; berkas audio tidak di-host ulang oleh aplikasi ini.",
+            "Font Arab (bila dipasang): Amiri Quran / Noto Naskh Arabic, SIL Open Font License 1.1.",
+        )) }
         item {
             if (!confirmReset) {
                 BigButton("Atur Ulang Progres", bg = Color(0xFFB91C1C)) { confirmReset = true }
