@@ -62,6 +62,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import id.niumination.qurananak.BuildConfig
 import id.niumination.qurananak.audio.AudioRepository
 import id.niumination.qurananak.audio.QariPlayer
+import id.niumination.qurananak.audio.QariSources
 import id.niumination.qurananak.audio.TtsHelper
 import id.niumination.qurananak.audio.VoiceRecorder
 import id.niumination.qurananak.data.Badge
@@ -887,7 +888,7 @@ private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Uni
             "Teks Al-Qur'an: Tanzil Project (lisensi CC BY 3.0) melalui alquran.cloud; Mushaf Standar Indonesia: LPMQ Kementerian Agama RI.",
             "Lisensi teks: https://tanzil.net/docs/text_license — teks tidak diubah, hanya dibagi per potongan.",
             "Terjemahan & makna anak: diturunkan dari terjemahan Kemenag RI; sumber terjemahan final belum diputuskan sebelum rilis.",
-            "Audio (bila tersedia): Quran Foundation (EveryAyah/QuranicAudio) atau mp3quran.net, dengan kredit qari; berkas audio tidak di-host ulang oleh aplikasi ini.",
+            "Audio qari (streaming): ${QariSources.CREDIT} — qari ${QariSources.RECITER_NAME}. Tidak di-host ulang; butuh internet.",
             "Font Arab: Amiri Quran (dibundel), SIL Open Font License 1.1.",
         )) }
         item {

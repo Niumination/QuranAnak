@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import java.io.File
@@ -22,6 +23,7 @@ class QariPlayer(context: Context) {
     // Hanya disentuh dari main thread.
     private var player: ExoPlayer? = null
     private var pendingComplete: (() -> Unit)? = null
+    private var pendingError: (() -> Unit)? = null
     private var repeatRemaining: Int = 0 // sisa pemutaran; 0 = tidak mengulang
 
     @Volatile private var released = false
@@ -49,6 +51,15 @@ class QariPlayer(context: Context) {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             playing = isPlaying
         }
+
+        override fun onPlayerError(error: PlaybackException) {
+            playing = false
+            repeatRemaining = 0
+            pendingComplete = null
+            val callback = pendingError
+            pendingError = null
+            callback?.invoke()
+        }
     }
 
     /**
@@ -72,6 +83,31 @@ class QariPlayer(context: Context) {
     }
 
     /**
+     * Putar audio qari dari URL (streaming, tanpa menyimpan berkas).
+     * [onError] dipanggil di main thread bila pemutaran gagal (mis. tanpa internet)
+     * sehingga pemanggil bisa jatuh ke TTS. false bila URL kosong/pemutar di-release.
+     */
+    fun playUrl(url: String, onComplete: (() -> Unit)? = null, onError: (() -> Unit)? = null): Boolean {
+        if (released || url.isBlank()) return false
+        runOnMain {
+            if (released) return@runOnMain
+            startUri(Uri.parse(url), onComplete, onError, repeatTimes = 1)
+        }
+        return true
+    }
+
+    /** Ulangi streaming [times] kali (3/5), atau -1 untuk tanpa henti. stop() membatalkan. */
+    fun playUrlRepeating(url: String, times: Int, onError: (() -> Unit)? = null): Boolean {
+        if (released || url.isBlank()) return false
+        val effective = if (times < 0) -1 else times.coerceAtLeast(1)
+        runOnMain {
+            if (released) return@runOnMain
+            startUri(Uri.parse(url), onComplete = null, onError = onError, repeatTimes = effective)
+        }
+        return true
+    }
+
+    /**
      * Ulangi berkas [times] kali (3 atau 5 sesuai desain), atau -1 untuk tanpa henti.
      * Nilai negatif lain diperlakukan sama dengan -1; 0 diperlakukan sebagai sekali.
      * stop() membatalkan pengulangan.
@@ -89,6 +125,7 @@ class QariPlayer(context: Context) {
     fun stop() {
         runOnMain {
             pendingComplete = null
+            pendingError = null
             repeatRemaining = 0
             playing = false
             player?.let { exo ->
@@ -104,6 +141,7 @@ class QariPlayer(context: Context) {
         released = true
         runOnMain {
             pendingComplete = null
+            pendingError = null
             repeatRemaining = 0
             playing = false
             player?.let { exo ->
@@ -125,13 +163,18 @@ class QariPlayer(context: Context) {
     // --- internal, main thread ---
 
     private fun start(file: File, onComplete: (() -> Unit)?, repeatTimes: Int) {
-        val exo = ensurePlayer() ?: return
+        startUri(Uri.fromFile(file), onComplete, onError = null, repeatTimes = repeatTimes)
+    }
+
+    private fun startUri(uri: Uri, onComplete: (() -> Unit)?, onError: (() -> Unit)?, repeatTimes: Int) {
+        val exo = ensurePlayer() ?: run { onError?.invoke(); return }
         exo.pause()
         exo.stop()
         exo.repeatMode = if (repeatTimes < 0) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         repeatRemaining = if (repeatTimes > 0) repeatTimes else 0
         pendingComplete = onComplete
-        exo.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
+        pendingError = onError
+        exo.setMediaItem(MediaItem.fromUri(uri))
         exo.prepare()
         exo.playWhenReady = true
     }

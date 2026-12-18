@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import id.niumination.qurananak.audio.AudioRepository
 import id.niumination.qurananak.audio.QariPlayer
+import id.niumination.qurananak.audio.QariSources
 import id.niumination.qurananak.audio.TtsHelper
 import id.niumination.qurananak.audio.VoiceRecorder
 import id.niumination.qurananak.data.Ayah
@@ -311,9 +312,14 @@ fun ListenRepeatScreen(
     }
 
     val ayahFile: File? = audioRepo.localFile(audioRepo.fileName(surah.number, ayah.number))
+    val ayahUrl = QariSources.ayahUrl(surah.number, ayah.number)
     fun playAyah() {
         val f = ayahFile
-        if (f != null) qari.playFile(f) else tts.speakArabic(ayah.text)
+        if (f != null) { qari.playFile(f); return }
+        // Streaming qari gratis (EveryAyah/Quran Foundation); bila gagal, TTS.
+        if (!qari.playUrl(ayahUrl, onError = { tts.speakArabic(ayah.text) })) {
+            tts.speakArabic(ayah.text)
+        }
     }
     fun playChunk(chunkIndex: Int, chunk: String) {
         val f = audioRepo.localFile(audioRepo.fileName(surah.number, ayah.number, chunkIndex))
@@ -345,8 +351,8 @@ fun ListenRepeatScreen(
                     Text(ayah.latin, fontSize = 15.sp, color = GraySoft, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        if (ayahFile != null) "🔊 Sumber suara: rekaman audio qari"
-                        else "🔈 Sumber suara: TTS perangkat — rekaman qari belum tersedia untuk ayat ini",
+                        if (ayahFile != null) "🔊 Sumber suara: rekaman qari tersimpan di HP"
+                        else "🔊 Sumber suara: streaming qari ${QariSources.RECITER_NAME} (EveryAyah/Quran Foundation) — butuh internet; potongan kecil masih TTS",
                         fontSize = 12.sp, color = GraySoft, lineHeight = 17.sp,
                     )
                     if (ayahFile == null && !tts.arabicVoiceAvailable()) {
@@ -388,15 +394,17 @@ fun ListenRepeatScreen(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.weight(1f)) {
-                    BigButton("Ulangi 3×", bg = Color(0xFF286F5A)) {
+                    BigButton("Ulangi 3×", bg = Color(0xFF7C3AED)) {
                         val f = ayahFile
-                        if (f != null) qari.playRepeating(f, 3) else tts.speakArabicRepeated(ayah.text, 3)
+                        if (f != null) qari.playRepeating(f, 3)
+                        else if (!qari.playUrlRepeating(ayahUrl, 3) { tts.speakArabicRepeated(ayah.text, 3) }) tts.speakArabicRepeated(ayah.text, 3)
                     }
                 }
                 Box(Modifier.weight(1f)) {
-                    BigButton("Ulangi 5×", bg = Color(0xFF286F5A)) {
+                    BigButton("Ulangi 5×", bg = Color(0xFF7C3AED)) {
                         val f = ayahFile
-                        if (f != null) qari.playRepeating(f, 5) else tts.speakArabicRepeated(ayah.text, 5)
+                        if (f != null) qari.playRepeating(f, 5)
+                        else if (!qari.playUrlRepeating(ayahUrl, 5) { tts.speakArabicRepeated(ayah.text, 5) }) tts.speakArabicRepeated(ayah.text, 5)
                     }
                 }
                 Box(Modifier.weight(1f)) {
@@ -451,16 +459,15 @@ fun ListenRepeatScreen(
                                     BigButton("▶️ Putar Rekaman") { recFile?.let { qari.playFile(it) } }
                                 }
                                 Box(Modifier.weight(1f)) {
-                                    BigButton("🎧 Bandingkan", bg = Color(0xFF286F5A)) {
+                                    BigButton("🎧 Bandingkan", bg = AdventureDeep) {
                                         val f = ayahFile
                                         val r = recFile
-                                        if (r == null) {
-                                            if (f != null) qari.playFile(f)
-                                        } else if (f != null) {
-                                            qari.playFile(f) { qari.playFile(r) }
-                                        } else {
-                                            // Rekaman qari belum ada → tetap putar rekaman anak.
-                                            qari.playFile(r)
+                                        when {
+                                            r == null && f != null -> qari.playFile(f)
+                                            r == null -> qari.playUrl(ayahUrl)
+                                            f != null -> qari.playFile(f) { qari.playFile(r) }
+                                            // Belum ada audio lokal: qari streaming dulu, lalu rekaman anak.
+                                            else -> qari.playUrl(ayahUrl, onComplete = { qari.playFile(r) }, onError = { qari.playFile(r) })
                                         }
                                     }
                                 }
@@ -511,7 +518,10 @@ fun MemorizeScreen(
 
     fun playAyah(surahNum: Int, ayahNum: Int, text: String) {
         val f = audioRepo.localFile(audioRepo.fileName(surahNum, ayahNum))
-        if (f != null) qari.playFile(f) else tts.speakArabic(text)
+        if (f != null) { qari.playFile(f); return }
+        if (!qari.playUrl(QariSources.ayahUrl(surahNum, ayahNum), onError = { tts.speakArabic(text) })) {
+            tts.speakArabic(text)
+        }
     }
 
     LazyColumn(
