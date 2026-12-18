@@ -5,8 +5,11 @@ dirilis tanpa tanda tangan lengkap di tabel §2.**
 Landasan: [`LANDASAN-DAN-ROADMAP.md`](LANDASAN-DAN-ROADMAP.md) §2 dan §5.
 Listing: [`PLAY-STORE-LISTING.md`](PLAY-STORE-LISTING.md).
 
-Cakupan MVP: **11 surah** — Al-Fatihah + 10 surah Juz 30 (An-Nas → Al-Fil),
-urut dari yang terpendek sesuai roadmap F1.
+Cakupan sekarang: **21 surah / 145 ayat** — Al-Fatihah + Juz 30 lengkap
+(An-Nas → At-Tin). Formulir telaah: gelombang 1
+(`docs/handoff/02-telaah-guru/04-formulir-telaah-terisi.xlsx`, 11 surah) dan
+gelombang 2 (`docs/handoff/02-telaah-guru/04-formulir-telaah-gelombang2.xlsx`,
+10 surah, 90 ayat).
 
 ---
 
@@ -44,19 +47,28 @@ urut dari yang terpendek sesuai roadmap F1.
 | 2 | An-Nas | 6 | — | — | — | BELUM |
 | 3 | Al-Falaq | 5 | — | — | — | BELUM |
 | 4 | Al-Ikhlas | 4 | — | — | — | BELUM |
-| 5 | An-Nasr | 3 | — | — | — | BELUM |
-| 6 | Al-Kafirun | 6 | — | — | — | BELUM |
-| 7 | Al-Kautsar | 3 | — | — | — | BELUM |
-| 8 | Al-Ma'un | 7 | — | — | — | BELUM |
-| 9 | Al-Quraisy | 4 | — | — | — | BELUM |
-| 10 | Al-Fil | 5 | — | — | — | BELUM |
-| 11 | *(cadangan)* | — | — | — | — | BELUM |
+| 5 | Al-Masad | 5 | — | — | — | BELUM |
+| 6 | An-Nasr | 3 | — | — | — | BELUM |
+| 7 | Al-Kafirun | 6 | — | — | — | BELUM |
+| 8 | Al-Kautsar | 3 | — | — | — | BELUM |
+| 9 | Al-Ma'un | 7 | — | — | — | BELUM |
+| 10 | Al-Quraisy | 4 | — | — | — | BELUM |
+| 11 | Al-Fil | 5 | — | — | — | BELUM |
+| 12 | Al-Humazah | 9 | — | — | — | BELUM |
+| 13 | Al-'Asr | 3 | — | — | — | BELUM |
+| 14 | At-Takasur | 8 | — | — | — | BELUM |
+| 15 | Al-Qari'ah | 11 | — | — | — | BELUM |
+| 16 | Al-'Adiyat | 11 | — | — | — | BELUM |
+| 17 | Az-Zalzalah | 8 | — | — | — | BELUM |
+| 18 | Al-Bayyinah | 8 | — | — | — | BELUM |
+| 19 | Al-Qadr | 5 | — | — | — | BELUM |
+| 20 | Al-'Alaq | 19 | — | — | — | BELUM |
+| 21 | At-Tin | 8 | — | — | — | BELUM |
 
 Catatan tabel:
-- Nomor 11 sengaja disiapkan sebagai baris cadangan. Roadmap F1 menargetkan
-  **20 surah** Juz 30 (An-Nas → Al-Fil, urut terpendek). Saat surah ke-11
-  ditetapkan (mis. Al-Humazah, 9 ayat, atau Al-'Asr, 3 ayat), ganti baris
-  cadangan dan tambah baris baru — jangan hapus riwayat tanda tangan.
+- Urutan baris = urutan kurikulum di aplikasi (Al-Fatihah lalu Juz 30 menurun
+  114 → 95). Jangan hapus riwayat tanda tangan; tambah baris baru bila konten
+  bertambah lagi.
 - Jumlah ayat mengikuti mushaf standar yang dipakai; cocokkan dengan
   `data/Content.kt` saat surah ditambahkan.
 - Al-Fatihah selalu nomor 1 dan selalu terbuka di Peta Petualangan, jadi
@@ -106,7 +118,7 @@ siap, rilis 2 surah — jangan tunda G4/G6/G10 karena "nanti".
 1. Pilih qari; minta izin tertulis untuk distribusi dalam aplikasi (termasuk
    offline download). Simpan surat/email.
 2. Rekam/terima audio per ayat, lalu potong per frasa sesuai `chunks` di
-   `Content.kt`. Nama file: `{surah}-{ayat}-{potongan}.mp3`.
+   `Content.kt`. Nama file: `s{surah:03d}_a{ayah:03d}[_c{n}].mp3` (lihat `docs/F1-AUDIO-QARI.md`).
 3. Guru mendengarkan setiap potongan sambil membaca teks; tandai selisih.
 4. Bila ada potongan yang tidak cocok dengan teks, **potong ulang atau ganti
    ayat itu** — jangan memaksa teks mengikuti audio.
@@ -135,9 +147,9 @@ Isi saat hendak rilis. Angka di bawah harus konsisten dengan tabel §2 dan §3.
 
 | Metrik | Target | Aktual |
 |---|---|---|
-| Surah berstatus `SIAP` | 11 (MVP) | 0 |
-| Surah dengan audio berlisensi | 11 | 0 |
-| Surah dengan makna bertanda tangan guru | 11 | 0 |
+| Surah berstatus `SIAP` | 21 | 0 |
+| Surah dengan audio berlisensi | 21 | 0 |
+| Surah dengan makna bertanda tangan guru | 21 | 0 |
 | Item global `SIAP` | 14/14 | 0/14 |
 | Ayat tanpa proofread | 0 | semua |
 

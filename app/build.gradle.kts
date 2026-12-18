@@ -22,8 +22,8 @@ android {
         applicationId = "id.niumination.qurananak"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = 6
+        versionName = "0.2.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Kosong = mode offline murni. Isi dengan URL HTTPS hosting audio qari berlisensi
         // (mis. https://cdn.contoh.id/qurananak/audio/) untuk download on-demand.

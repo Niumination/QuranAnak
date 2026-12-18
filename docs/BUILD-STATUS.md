@@ -1,8 +1,8 @@
 # Build Status — QuranAnak
 
-Terakhir diverifikasi: 2026-12-18 (VPS cloudbaik, JDK 21 lokal) — v0.2.3, targetSdk 36
+Terakhir diverifikasi: 2026-12-18 (VPS cloudbaik, JDK 21 lokal) — v0.2.4, targetSdk 36
 
-## Hasil build lokal v0.2.3 (final)
+## Hasil build lokal v0.2.4 (final)
 
 - Toolchain: Gradle **8.11.1**, AGP **8.9.1**, Kotlin 1.9.25, Compose compiler 1.5.15,
   compileSdk **36**, targetSdk **36**, minSdk 24, JDK 21 lokal (CI: JDK 17).
@@ -14,22 +14,24 @@ Terakhir diverifikasi: 2026-12-18 (VPS cloudbaik, JDK 21 lokal) — v0.2.3, targ
 
 | Artefak | Ukuran | SHA-256 |
 |---|---|---|
-| `QuranAnak-0.2.3-debug.apk` | 10.801.278 B | `3051f573b054ed9f217742c4f07c5dc213cfec0c50b35c5cbd787f22d0d6855a` |
-| `QuranAnak-0.2.3-release.apk` | 8.081.455 B | `9ad23dcbb752da626d75524276cde70b733c1661978d4ebe8925dc0325ad0e52` |
-| `QuranAnak-0.2.3-release.aab` | 7.787.718 B | `6b5cb75a2803d47a266613a1b40c6af7e51a74014473296c6d86e94ee3fc419a` |
+| `QuranAnak-0.2.4-debug.apk` | 10.882.524 B | `b7553e162a2e045173e67bf034aff8e463e31ab0f366daf74527ac483761ad5e` |
+| `QuranAnak-0.2.4-release.apk` | 8.162.731 B | `c96fc5435aa52f1e9ff16641510da17310680a5c2fd87e707986570d1fd60aad` |
+| `QuranAnak-0.2.4-release.aab` | 7.869.586 B | `51f2005093c3596f6af9b869cb610cbb694f84a461da4bed2a6ee3ecb7a5adce` |
 
-- Badging release (aapt 36.0.0): package `id.niumination.qurananak`, versionCode **5**,
-  versionName **0.2.3**, minSdk 24, **targetSdk 36**, compileSdk 36.
+- Badging release (aapt 36.0.0): package `id.niumination.qurananak`, versionCode **6**,
+  versionName **0.2.4**, minSdk 24, **targetSdk 36**, compileSdk 36.
   Permission: `RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE`, permission internal
   AndroidX. Tanpa iklan, tanpa lokasi/kontak. `allowBackup=false`.
 
-## Isi v0.2.3
+## Isi v0.2.4
 
 - **Juz 30 gelombang 2 selesai di kode**: Al-Humazah (104) → At-Tin (95), 10 surah,
   90 ayat. Total kurikulum sekarang **21 surah, 145 ayat** (Al-Fatihah + An-Nas → At-Tin).
 - Teks Arab 90 ayat baru diambil dari sumber mushaf Uthmani digital dan **diverifikasi
   byte-per-byte** terhadap sumber JSON sebelum build (90/90 cocok).
 - 85 dari 90 ayat baru punya kuis; makna anak disederhanakan dari terjemahan Kemenag.
+- **Font mushaf Amiri Quran dibundel** (`res/font/amiri_quran.ttf`, SIL OFL 1.1 +
+  lisensi di `assets/licenses/`), dipakai untuk semua teks Arab.
 - **Kredit & lisensi sumber data** di area orang tua (Tanzil CC BY 3.0 + tautan,
   LPMQ Kemenag, terjemahan Kemenag, audio Quran Foundation/mp3quran, font OFL) +
   `docs/SUMBER-RESMI-QURAN-AUDIO.md` (riset sumber resmi 2026-12-18).
@@ -47,10 +49,10 @@ Terakhir diverifikasi: 2026-12-18 (VPS cloudbaik, JDK 21 lokal) — v0.2.3, targ
 
 ## Distribusi uji
 
-- **Taildrop**: APK v0.2.2 terkirim 2026-12-17. Pengiriman v0.2.3 (2026-12-18)
-  GAGAL: `infinix-gt-30-pro` offline (502 Bad Gateway). Artefak tersimpan di
-  `artifacts/`; kirim ulang saat HP online dengan
-  `tailscale file cp artifacts/QuranAnak-0.2.3-release.apk infinix-gt-30-pro:`.
+- **Taildrop**: APK v0.2.2 terkirim 2026-12-17. Pengiriman v0.2.3 dan v0.2.4
+  (2026-12-18) GAGAL: `infinix-gt-30-pro` offline (502 Bad Gateway). Status v0.2.4:
+  `release GAGAL (HP offline)`. Artefak tersimpan di `artifacts/`; kirim ulang saat HP online dengan
+  `tailscale file cp artifacts/QuranAnak-0.2.4-release.apk infinix-gt-30-pro:`.
 - Panduan pasang + checklist: `docs/TESTING-ON-DEVICE.md` dan
   `docs/handoff/03-uji-perangkat/01-checklist-runtime.md`.
 
@@ -70,6 +72,7 @@ Terakhir diverifikasi: 2026-12-18 (VPS cloudbaik, JDK 21 lokal) — v0.2.3, targ
 
 ## Arsip
 
+- v0.2.3 (2026-12-18): sumber resmi Qur'an/audio + kredit lisensi; AAB `6b5cb75a…3fc419a`; tag `v0.2.3`.
 - v0.2.2 (2026-12-17): Juz 30 lengkap 145 ayat; AAB `7eb1ce55…51d3ad`; tag `v0.2.2`.
 - v0.2.1 (2026-12-17): TTS v2 + UI Jejak; AAB `eb43c9b1…1176bbb`; tag `v0.2.1`.
 - v0.2.0 (2026-12-16): SDK 36, signing, AAB `43af5be1…3418aa`.

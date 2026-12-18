@@ -115,7 +115,7 @@ fun LetterDetailScreen(
         item {
             Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(letter.glyph, fontSize = 110.sp, lineHeight = 130.sp, color = Teal, fontWeight = FontWeight.Bold)
+                    Text(letter.glyph, fontSize = 110.sp, lineHeight = 130.sp, color = Teal, fontWeight = FontWeight.Bold, fontFamily = ArabicFontFamily)
                     Text("${letter.name}  —  bunyi: ${letter.latin}", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
                     Spacer(Modifier.height(14.dp))
                     BigButton("🔊 Dengar Sebutan Huruf") { tts.speakLetter(letter.glyph, letter.name) }

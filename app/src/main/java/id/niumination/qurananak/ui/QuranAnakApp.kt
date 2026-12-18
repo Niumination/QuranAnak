@@ -47,10 +47,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.niumination.qurananak.R
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
@@ -76,6 +79,9 @@ val Cream = Color(0xFFF0F5EE)
 val AmberSoft = Color(0xFFF7E7BE)
 val Ink = Color(0xFF1D3932)
 val GraySoft = Color(0xFF6C8075)
+
+/** Font mushaf Amiri Quran (SIL OFL 1.1, lisensi di assets/licenses/). */
+val ArabicFontFamily = FontFamily(Font(R.font.amiri_quran))
 
 sealed interface Screen {
     data object Home : Screen
@@ -267,6 +273,7 @@ fun ArabicText(text: String, sizeSp: Int = 34, color: Color = TealDark, modifier
         fontSize = sizeSp.sp,
         lineHeight = (sizeSp * 1.7).sp,
         color = color,
+        fontFamily = ArabicFontFamily,
         textAlign = TextAlign.End,
         modifier = modifier.fillMaxWidth(),
     )
@@ -869,7 +876,7 @@ private fun ParentScreen(store: ProgressStore, tts: TtsHelper, onBack: () -> Uni
             "Lisensi teks: https://tanzil.net/docs/text_license — teks tidak diubah, hanya dibagi per potongan.",
             "Terjemahan & makna anak: diturunkan dari terjemahan Kemenag RI; sumber terjemahan final belum diputuskan sebelum rilis.",
             "Audio (bila tersedia): Quran Foundation (EveryAyah/QuranicAudio) atau mp3quran.net, dengan kredit qari; berkas audio tidak di-host ulang oleh aplikasi ini.",
-            "Font Arab (bila dipasang): Amiri Quran / Noto Naskh Arabic, SIL Open Font License 1.1.",
+            "Font Arab: Amiri Quran (dibundel), SIL Open Font License 1.1.",
         )) }
         item {
             if (!confirmReset) {

@@ -28,8 +28,9 @@ Legenda status: `—` belum mulai · `draft` ada teks/naskah tetapi belum diperi
 Target roadmap: Juz 30 lengkap untuk MVP. Gelombang 2 (104 -> 95, 90 ayat)
 sudah ADA DI KODE sebagai draft v0.2.2 (ContentJuz30B1-B4.kt), dengan teks Arab
 diverifikasi byte-per-byte terhadap sumber mushaf digital. Belum ditelaah guru
-dan belum diproofread terhadap mushaf cetak; formulir telaah yang ada baru
-mencakup gelombang 1.
+dan belum diproofread terhadap mushaf cetak; formulir telaah tersedia untuk
+kedua gelombang (gelombang 1: 04-formulir-telaah-terisi.xlsx, gelombang 2:
+04-formulir-telaah-gelombang2.xlsx di docs/handoff/02-telaah-guru/).
 
 | # | Surah | Ayat | Teks | Audio | Makna | Status |
 |---|---|---|---|---|---|---|
